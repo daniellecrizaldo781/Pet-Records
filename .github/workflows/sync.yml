@@ -43,7 +43,7 @@ jobs:
         run: |
           git config user.name  "pet-records-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data.js index.html
+          git add data.js index.html pets.ics
           if git diff --quiet --cached; then
             echo "No change in the sheet - nothing to commit."
           else

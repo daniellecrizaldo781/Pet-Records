@@ -254,6 +254,109 @@ def ph_now():
         return datetime.datetime.utcnow().strftime("%d %b %Y, %I:%M %p UTC")
 
 
+# ---------------------------------------------------------------- calendar feed
+ICS_FILE = "pets.ics"
+
+
+def _today():
+    return datetime.date.today()
+
+
+def _days_until(iso):
+    y, m, d = (int(x) for x in iso.split("-"))
+    return (datetime.date(y, m, d) - _today()).days
+
+
+def _add_months(iso, months):
+    import calendar
+    y, m, d = (int(x) for x in iso.split("-"))
+    m += months
+    y += (m - 1) // 12
+    m = (m - 1) % 12 + 1
+    return "%04d-%02d-%02d" % (y, m, min(d, calendar.monthrange(y, m)[1]))
+
+
+def _next_day(iso):
+    y, m, d = (int(x) for x in iso.split("-"))
+    return (datetime.date(y, m, d) + datetime.timedelta(days=1)).strftime("%Y-%m-%d")
+
+
+def _ics_esc(s):
+    return (str(s or "").replace("\\", "\\\\").replace(";", "\\;")
+            .replace(",", "\\,").replace("\n", "\\n"))
+
+
+def next_due(events):
+    """Same rule as the dashboard: a future date IS the renewal date; a past date
+    was the shot, so the next renewal is 12 months later."""
+    dated = [e for e in events if e.get("date")]
+    if not dated:
+        return None
+    due = max(dated, key=lambda e: e["date"])["date"]
+    if _days_until(due) < 0:
+        due = _add_months(due, 12)
+    return due
+
+
+def build_ics(payload):
+    """Subscribable calendar feed: due renewals + vet follow-ups, each with a
+    7-days-before and a day-of alarm."""
+    items = []
+    for p in payload["pets"]:
+        slug = "".join(ch for ch in p["name"].lower() if ch.isalnum()) or "pet"
+        for kind, label in (("rabies", "Anti-Rabies"), ("deworm", "Deworm")):
+            due = next_due(p[kind]["events"])
+            if due:
+                items.append({
+                    "uid": "%s-%s@petrecords" % (slug, kind),
+                    "due": due,
+                    "title": "%s - %s renewal" % (p["name"], label),
+                    "desc": "%s renewal for %s (from the Pet Records sheet)." % (label, p["name"]),
+                })
+        for i, m in enumerate(p["medical"]):
+            if not m.get("followUp"):
+                continue
+            items.append({
+                "uid": "%s-followup%d@petrecords" % (slug, i),
+                "due": m["followUp"],
+                "title": "%s - vet follow-up" % p["name"],
+                "desc": (m.get("condition") or "Follow-up"),
+            })
+
+    items.sort(key=lambda x: (x["due"], x["title"]))
+    lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Pet Records//EN",
+        "CALSCALE:GREGORIAN",
+        "METHOD:PUBLISH",
+        "X-WR-CALNAME:Pet Records - vaccines",
+        "NAME:Pet Records - vaccines",
+        "X-WR-TIMEZONE:Asia/Manila",
+        "REFRESH-INTERVAL;VALUE=DURATION:PT12H",
+        "X-PUBLISHED-TTL:PT12H",
+    ]
+    for it in items:
+        d = it["due"].replace("-", "")
+        lines += [
+            "BEGIN:VEVENT",
+            "UID:" + it["uid"],
+            "DTSTAMP:%sT000000Z" % d,
+            "DTSTART;VALUE=DATE:" + d,
+            "DTEND;VALUE=DATE:" + _next_day(it["due"]).replace("-", ""),
+            "SUMMARY:" + _ics_esc(it["title"]),
+            "DESCRIPTION:" + _ics_esc(it["desc"]),
+            "TRANSP:TRANSPARENT",
+            "BEGIN:VALARM", "TRIGGER:-P7D", "ACTION:DISPLAY",
+            "DESCRIPTION:" + _ics_esc(it["title"] + " - 1 week to go"), "END:VALARM",
+            "BEGIN:VALARM", "TRIGGER:-PT9H", "ACTION:DISPLAY",
+            "DESCRIPTION:" + _ics_esc(it["title"] + " - today"), "END:VALARM",
+            "END:VEVENT",
+        ]
+    lines.append("END:VCALENDAR")
+    return "\r\n".join(lines) + "\r\n", len(items)
+
+
 def build():
     raw = fetch_xlsx()
     wb = openpyxl.load_workbook(io.BytesIO(raw), data_only=True)
@@ -319,7 +422,11 @@ def main():
     js = "window.PET_DATA = %s;\n" % json.dumps(payload, ensure_ascii=False, indent=1)
     with open(OUT_FILE, "w", encoding="utf-8") as f:
         f.write(js)
+    ics, n_ics = build_ics(payload)
+    with open(ICS_FILE, "w", encoding="utf-8", newline="") as f:
+        f.write(ics)
     print("wrote %s  (pets=%d, vaccine events=%d, medical records=%d)" % ((OUT_FILE,) + counts))
+    print("wrote %s  (%d calendar events)" % (ICS_FILE, n_ics))
     for p in payload["pets"]:
         r = p["rabies"]["events"]
         d = p["deworm"]["events"]
