@@ -7,7 +7,12 @@
 <meta name="description" content="Pet records: vaccine renewals, medical history and vet expenses in one glance.">
 <title>Pet Records — Vaccines, Medical & Expenses</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.92em' font-size='86'>&#128062;</text></svg>">
-<link rel="stylesheet" href="styles.css?v=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Pet Records">
+<link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
 
@@ -71,7 +76,7 @@
         <button class="btn sm" type="button" data-ics="kind">📅 Add these dates to calendar</button>
       </div>
       <div class="tscroll" id="vacTable"></div>
-      <div class="legend">“Due” = the date on the sheet while it is still ahead; once a date has passed, the next renewal is 12 months later. Sorted by soonest first.</div>
+      <div class="legend" id="vacLegend">Sorted by soonest first. A date that is still ahead of today <em>is</em> the renewal date; once it has passed, the next one is added automatically — <b>anti-rabies every 12 months, deworm every 6</b> (change it in <code>sync_sheets.py</code> → <code>INTERVALS</code>).</div>
     </div>
   </section>
 
@@ -89,6 +94,14 @@
   <!-- ============ EXPENSES ============ -->
   <section class="page" id="pageExpenses" hidden>
     <div class="astrip" id="expStats"></div>
+
+    <div class="card">
+      <div class="cardhead">
+        <h3>Coming up — estimated vet spend</h3>
+      </div>
+      <div class="tscroll" id="expForecast"></div>
+      <div class="legend" id="expForecastNote"></div>
+    </div>
 
     <div class="card">
       <div class="cardhead">
@@ -116,14 +129,17 @@
   <div class="lb-card" id="lbCard">
     <div class="lb-head">
       <h3 id="lbTitle">Pet</h3>
+      <button class="btn sm" type="button" id="lbPrint">🖨 Print for the vet</button>
       <button class="btn sm" type="button" id="lbClose">✕ Close</button>
     </div>
     <div id="lbBody"></div>
   </div>
 </div>
 
-<script src="data.js?v=202612152335"></script>
-<script src="app-core.js?v=2"></script>
-<script src="app-ui.js?v=4"></script>
+<div id="printDoc" aria-hidden="true"></div>
+
+<script src="data.js?v=202612160800"></script>
+<script src="app-core.js?v=3"></script>
+<script src="app-ui.js?v=5"></script>
 </body>
 </html>

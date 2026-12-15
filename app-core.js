@@ -11,6 +11,14 @@ var VAC_TYPES = [
   { key: 'deworm', label: 'Deworm' }
 ];
 
+/* renewal interval per vaccine type, in months — baked in by sync_sheets.py so the
+   page and the calendar feed can never disagree (rabies 12, deworm 6) */
+var INTERVALS = (window.PET_DATA && window.PET_DATA.intervals) || { rabies: 12, deworm: 6 };
+function intervalMonths(kind) {
+  var m = INTERVALS[kind];
+  return (typeof m === 'number' && m > 0) ? m : 12;
+}
+
 /* ---------------- date helpers (local, never Date.parse on Y-M-D) ---------------- */
 function isoToday() {
   var d = new Date();
@@ -71,26 +79,30 @@ function esc(s) {
    The sheet Date is the renewal date while it is still ahead of today.
    If a date is already in the past it was the shot date, so the next
    renewal is 12 months later. One rule, correct either way.            */
-var RENEWAL_MONTHS = 12;
 
 function vacInfo(pet, kind) {
   var evs = (pet && pet[kind] && pet[kind].events) || [];
+  var months = intervalMonths(kind);
   var dated = evs.filter(function (e) { return e.date; })
                  .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
   if (!dated.length) {
-    return { status: 'nodate', due: null, days: null, events: evs, last: null, rolled: false };
+    return { status: 'nodate', due: null, days: null, events: evs, last: null,
+             rolled: false, months: months, stale: false };
   }
   var last = dated[dated.length - 1];
   var due = last.date;
   var d = daysUntil(due);
   var rolled = false;
-  if (d < 0) { due = addMonths(last.date, RENEWAL_MONTHS); d = daysUntil(due); rolled = true; }
+  if (d < 0) { due = addMonths(last.date, months); d = daysUntil(due); rolled = true; }
   var status;
   if (d < 0) status = 'overdue';
   else if (d <= 30) status = 'soon';
   else if (d <= 90) status = 'upcoming';
   else status = 'ok';
-  return { status: status, due: due, days: d, events: evs, last: last, rolled: rolled };
+  /* the newest date on the sheet is over a year old -> probably never updated */
+  var stale = daysUntil(last.date) < -395;
+  return { status: status, due: due, days: d, events: evs, last: last, rolled: rolled,
+           months: months, stale: stale };
 }
 
 var STATUS_META = {
@@ -140,7 +152,7 @@ function alertItems() {
     if (r.info.status === 'overdue' || r.info.status === 'soon') {
       out.push({
         kind: 'vaccine', pet: r.pet, label: r.label, due: r.info.due,
-        days: r.info.days, status: r.info.status
+        days: r.info.days, status: r.info.status, stale: r.info.stale
       });
     }
   });
@@ -335,6 +347,104 @@ function downloadICS(scope) {
   });
   lines.push('END:VCALENDAR');
   saveFile('pet-records-reminders.ics', lines.join('\r\n'), 'text/calendar');
+}
+
+/* ---------------- weight notes (parsed from the Remarks cells) ---------------- */
+function petWeights(p) { return (p && p.weights) || []; }
+
+function fmtKg(kg) {
+  if (kg === null || kg === undefined || !isFinite(kg)) return '\u2014';
+  return kg < 1 ? Math.round(kg * 1000) + ' g' : (Math.round(kg * 100) / 100) + ' kg';
+}
+
+function weightSummary(p) {
+  var w = petWeights(p);
+  if (!w.length) return null;
+  var last = w[w.length - 1];
+  var prev = w.length > 1 ? w[w.length - 2] : null;
+  return {
+    last: last, prev: prev, count: w.length,
+    delta: prev ? (last.kg - prev.kg) : null
+  };
+}
+
+/* ---------------- cost forecast (estimated from the last recorded cost) ------- */
+function kindAvgCost(kind) {
+  var vals = [];
+  PETS.forEach(function (p) {
+    ((p[kind] && p[kind].events) || []).forEach(function (e) {
+      if (e.cost) vals.push(Number(e.cost));
+    });
+  });
+  if (!vals.length) return 0;
+  return vals.reduce(function (s, v) { return s + v; }, 0) / vals.length;
+}
+
+function lastCostFor(petName, kind) {
+  var pet = null;
+  PETS.forEach(function (p) { if (p.name === petName) pet = p; });
+  if (!pet) return null;
+  var evs = ((pet[kind] && pet[kind].events) || []).filter(function (e) { return e.cost; });
+  if (!evs.length) return null;
+  evs = evs.slice().sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
+  return Number(evs[evs.length - 1].cost);
+}
+
+function forecast() {
+  var out = { d30: 0, d90: 0, d365: 0, n30: 0, n90: 0, n365: 0, noCost: 0 };
+  allVacRows().forEach(function (r) {
+    if (!r.info.due || r.info.days === null) return;
+    var d = r.info.days;
+    if (d < 0 || d > 365) return;
+    var est = lastCostFor(r.pet, r.kind);
+    if (est === null) { est = kindAvgCost(r.kind); out.noCost++; }
+    if (d <= 30) { out.d30 += est; out.n30++; }
+    if (d <= 90) { out.d90 += est; out.n90++; }
+    out.d365 += est; out.n365++;
+  });
+  return out;
+}
+
+/* ---------------- printable "bring to the vet" sheet ---------------- */
+function printDocHtml(pet) {
+  var rows = VAC_TYPES.map(function (t) {
+    var i = vacInfo(pet, t.key);
+    return '<tr><td>' + esc(t.label) + '</td>' +
+      '<td>' + (i.last ? esc(i.last.dateText || fmtDate(i.last.date)) : '\u2014') + '</td>' +
+      '<td>' + (i.due ? fmtDate(i.due) : 'no date set') + '</td>' +
+      '<td>every ' + i.months + ' months</td></tr>';
+  }).join('');
+
+  var med = (pet.medical || []).length
+    ? pet.medical.map(function (m) {
+        return '<tr><td>' + esc(m.dateText || (m.date ? fmtDate(m.date) : '\u2014')) + '</td>' +
+          '<td>' + esc(m.condition || '\u2014') + '</td>' +
+          '<td>' + esc(m.remarks || '\u2014') + '</td>' +
+          '<td>' + (m.followUp ? fmtDate(m.followUp) : '\u2014') + '</td>' +
+          '<td>' + (m.cost ? money(m.cost) : '\u2014') + '</td></tr>';
+      }).join('')
+    : '<tr><td colspan="5">No medical record on file.</td></tr>';
+
+  var w = weightSummary(pet);
+  var spend = allExpenses().filter(function (x) { return x.pet === pet.name; })
+    .reduce(function (s, x) { return s + x.amount; }, 0);
+
+  return '<div class="pdoc-head">' +
+      '<div><h1>' + esc(pet.name) + '</h1>' +
+      '<p class="pdoc-sub">Pet records summary \u00b7 printed ' + fmtDate(isoToday()) + '</p></div>' +
+      (w ? '<div class="pdoc-wt"><span>Latest weight</span><b>' + fmtKg(w.last.kg) + '</b>' +
+        '<i>' + fmtDate(w.last.date) + '</i></div>' : '') +
+    '</div>' +
+    '<h2>Vaccines &amp; deworming</h2>' +
+    '<table class="pdoc-tbl"><thead><tr><th>Vaccine</th><th>Last recorded</th>' +
+    '<th>Next due</th><th>Interval</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+    '<h2>Medical history</h2>' +
+    '<table class="pdoc-tbl"><thead><tr><th>Date</th><th>Condition</th><th>Remarks</th>' +
+    '<th>Follow-up</th><th class="n">Cost</th></tr></thead><tbody>' + med + '</tbody></table>' +
+    '<h2>Notes for the vet</h2>' +
+    '<div class="pdoc-lines"></div>' +
+    '<p class="pdoc-foot">Vet spend on record: ' + money(spend) +
+    ' \u00b7 Source: Pet Records sheet, synced ' + esc(GENERATED || 'n/a') + '</p>';
 }
 
 function exportCSV() {

@@ -245,6 +245,41 @@ def parse_ledger(ws):
     return {"rows": out, "totalPaid": total_paid, "pet": pet}
 
 
+WEIGHT_RE = re.compile(
+    r"(?i)(?:weight|wt\.?|timbang)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(kgs?|kilos?|kilograms?|g|grams?|gr)\b")
+WEIGHT_KG_ONLY = re.compile(r"(?i)\b(\d+(?:[.,]\d+)?)\s*(kgs?|kilos?|kilograms?)\b")
+
+# vaccine renewal intervals, in months (baked into data.js so the page + feed agree)
+INTERVALS = {"rabies": 12, "deworm": 6}
+
+
+def weight_kg(match_value, unit):
+    v = float(str(match_value).replace(",", "."))
+    return v / 1000.0 if unit.lower().startswith("g") else v
+
+
+def parse_weights(events):
+    """Pull 'Weight: 300g' style notes out of the Remarks cells."""
+    out = []
+    for e in events:
+        if not e.get("date") or not e.get("remarks"):
+            continue
+        txt = e["remarks"]
+        m = WEIGHT_RE.search(txt)
+        if not m:
+            # a bare '3.2 kg' is safe to read; a bare '300g' could be a dose -> ignore
+            m = WEIGHT_KG_ONLY.search(txt)
+        if not m:
+            continue
+        out.append({
+            "date": e["date"],
+            "kg": round(weight_kg(m.group(1), m.group(2)), 3),
+            "text": m.group(0).strip(),
+        })
+    out.sort(key=lambda x: x["date"])
+    return out
+
+
 def ph_now():
     """Sync stamp in Philippine time (the Actions runner is UTC)."""
     try:
@@ -286,7 +321,7 @@ def _ics_esc(s):
             .replace(",", "\\,").replace("\n", "\\n"))
 
 
-def next_due(events):
+def next_due(events, months=12):
     """Same rule as the dashboard: a future date IS the renewal date; a past date
     was the shot, so the next renewal is 12 months later."""
     dated = [e for e in events if e.get("date")]
@@ -294,7 +329,7 @@ def next_due(events):
         return None
     due = max(dated, key=lambda e: e["date"])["date"]
     if _days_until(due) < 0:
-        due = _add_months(due, 12)
+        due = _add_months(due, months)
     return due
 
 
@@ -305,7 +340,7 @@ def build_ics(payload):
     for p in payload["pets"]:
         slug = "".join(ch for ch in p["name"].lower() if ch.isalnum()) or "pet"
         for kind, label in (("rabies", "Anti-Rabies"), ("deworm", "Deworm")):
-            due = next_due(p[kind]["events"])
+            due = next_due(p[kind]["events"], INTERVALS.get(kind, 12))
             if due:
                 items.append({
                     "uid": "%s-%s@petrecords" % (slug, kind),
@@ -398,6 +433,9 @@ def build():
             else:
                 tgt[b["kind"]] = {"events": p.get("events", []), "undated": p.get("undated", False)}
 
+    for pet in pets:
+        pet["weights"] = parse_weights(pet["rabies"]["events"] + pet["deworm"]["events"])
+
     # ---- sanity gate: never publish an empty dashboard ----
     n_events = sum(len(p["rabies"]["events"]) + len(p["deworm"]["events"]) for p in pets)
     n_med = sum(len(p["medical"]) for p in pets)
@@ -412,6 +450,7 @@ def build():
         "tab": VET_TAB,
         "blocks": [{"kind": b["kind"], "title": b["title"]} for b in blocks],
         "pets": pets,
+        "intervals": INTERVALS,
         "ledger": ledger,
     }
     return payload, (len(pets), n_events, n_med)

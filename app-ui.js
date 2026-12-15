@@ -60,6 +60,7 @@ function renderAlerts() {
     h += '<div class="arow"><b>' + esc(a.pet) + '</b>' +
       '<span class="sp">' + esc(a.label) + '</span>' +
       statusTag({ status: a.status, days: a.days }) +
+      (a.stale ? ' <span class="tag grey">sheet not updated in over a year</span>' : '') +
       '<span class="sp">' + fmtDate(a.due) + ' · ' + relDays(a.days) + '</span></div>';
   });
   if (items.length > 10) {
@@ -89,6 +90,7 @@ function renderPets() {
   var h = '';
   list.forEach(function (p) {
     var r = vacInfo(p, 'rabies'), d = vacInfo(p, 'deworm');
+    var ws = weightSummary(p);
     h += '<button class="petcard" type="button" data-pet="' + esc(p.name) + '">' +
       '<span class="cname"><span class="avatar">' + esc(p.name.slice(0, 1).toUpperCase()) + '</span>' +
       '<h3>' + esc(p.name) + '</h3></span>' +
@@ -97,6 +99,7 @@ function renderPets() {
       '<span class="cl"><span class="k">Deworm</span>' +
         (d.due ? fmtDate(d.due) : '—') + statusTag(d) + '</span>' +
       '<span class="cfoot"><span>🩺 ' + (p.medical || []).length + ' medical</span>' +
+        (ws ? '<span>⚖ ' + fmtKg(ws.last.kg) + '</span>' : '') +
         '<span>💸 ' + money0(exp[p.name] || 0) + '</span></span>' +
       '</button>';
   });
@@ -175,7 +178,9 @@ function renderVacTable() {
     h += '<tr><td class="nowrap"><b>' + esc(r.pet) + '</b></td>' +
       '<td class="nowrap">' + (i.due ? fmtDate(i.due) : '—') +
         (i.days !== null ? ' <span class="muted">(' + relDays(i.days) + ')</span>' : '') + '</td>' +
-      '<td>' + statusTag(i) + '</td>' +
+      '<td>' + statusTag(i) +
+        (i.stale ? ' <span class="tag grey" title="newest date on the sheet is over a year old">check the sheet</span>' : '') +
+        '</td>' +
       '<td class="muted">' + esc(i.last && i.last.remarks ? i.last.remarks : '—') + '</td>' +
       '<td class="n">' + (i.last && i.last.cost ? money(i.last.cost) : '—') + '</td></tr>';
   });
@@ -241,6 +246,25 @@ function ledgerHtml(pet) {
 }
 
 /* ================= EXPENSES ================= */
+function renderForecast() {
+  var el = document.getElementById('expForecast');
+  if (!el) return;
+  var f = forecast();
+  el.innerHTML = '<table><thead><tr><th>Window</th><th class="n">Renewals due</th>' +
+    '<th class="n">Estimated cost</th></tr></thead><tbody>' +
+    '<tr><td>Next 30 days</td><td class="n">' + f.n30 + '</td><td class="n">' + money(f.d30) + '</td></tr>' +
+    '<tr><td>Next 90 days</td><td class="n">' + f.n90 + '</td><td class="n">' + money(f.d90) + '</td></tr>' +
+    '<tr class="totalrow"><td>Next 12 months</td><td class="n">' + f.n365 +
+    '</td><td class="n">' + money(f.d365) + '</td></tr></tbody></table>';
+  var note = document.getElementById('expForecastNote');
+  if (note) {
+    note.textContent = f.noCost
+      ? 'Estimated from the last cost paid for that pet + vaccine. ' + f.noCost +
+        ' renewal(s) have no cost on the sheet yet, so they count as ₱0.'
+      : 'Estimated from the last cost paid for that pet + vaccine.';
+  }
+}
+
 function renderExpenses() {
   var t = expTotals();
   var stats = [
@@ -307,12 +331,15 @@ function openPet(name) {
   var p = null;
   PETS.forEach(function (x) { if (x.name === name) p = x; });
   if (!p) return;
+  UI.currentPet = name;
   var lb = document.getElementById('lb');
   document.getElementById('lbTitle').textContent = p.name;
 
   var h = '';
   h += '<div class="astrip" style="grid-template-columns:repeat(2,minmax(0,1fr))">' +
     vacBlockHtml(p, 'rabies', 'Anti-Rabies') + vacBlockHtml(p, 'deworm', 'Deworm') + '</div>';
+
+  h += weightCardHtml(p);
 
   VAC_TYPES.forEach(function (t) {
     var evs = (p[t.key] && p[t.key].events) || [];
@@ -374,6 +401,65 @@ function openPet(name) {
   document.body.style.overflow = 'hidden';
 }
 
+function weightSpark(pts) {
+  var W = 320, H = 92, pad = 12;
+  var vals = pts.map(function (p) { return p.kg; });
+  var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+  if (max === min) max = min + 0.001;
+  var n = pts.length;
+  var X = function (i) { return pad + (W - 2 * pad) * (n === 1 ? 0.5 : i / (n - 1)); };
+  var Y = function (v) { return H - pad - (H - 2 * pad) * ((v - min) / (max - min)); };
+  var path = '', dots = '';
+  pts.forEach(function (p, i) {
+    path += (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(p.kg).toFixed(1) + ' ';
+    dots += '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(p.kg).toFixed(1) +
+            '" r="3.2" fill="#E8578E"/>';
+  });
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="weight trend">' +
+    '<path d="' + path.trim() + '" fill="none" stroke="#B99BDD" stroke-width="2.5" ' +
+    'stroke-linecap="round" stroke-linejoin="round"/>' + dots +
+    '<text x="' + pad + '" y="' + (H - 2) + '" font-size="9.5" fill="#6B4A5E">' + fmtKg(min) + '</text>' +
+    '<text x="' + (W - pad) + '" y="' + (H - 2) + '" font-size="9.5" fill="#6B4A5E" text-anchor="end">' +
+    fmtKg(max) + '</text></svg>';
+}
+
+function weightCardHtml(p) {
+  var w = petWeights(p), s = weightSummary(p);
+  if (!s) return '';
+  var delta = '';
+  if (s.delta !== null) {
+    var flat = Math.abs(s.delta) < 0.001;
+    delta = '<span class="' + (flat ? '' : (s.delta > 0 ? 'up' : 'down')) + '">' +
+      (flat ? '↔ no change' : (s.delta > 0 ? '▲ +' : '▼ −') + fmtKg(Math.abs(s.delta))) +
+      '</span>';
+  }
+  return '<div class="card"><div class="cardhead"><h3>Weight</h3>' +
+    '<span class="muted">read from the Remarks notes in the sheet</span></div>' +
+    '<div class="wstat"><b>' + fmtKg(s.last.kg) + '</b>' +
+    '<span>on ' + fmtDate(s.last.date) + '</span>' + delta +
+    '<span>' + w.length + ' reading' + (w.length === 1 ? '' : 's') + '</span></div>' +
+    (w.length >= 2
+      ? '<div class="wplot">' + weightSpark(w) + '</div>'
+      : '<div class="legend">Write “Weight: 3.2kg” in a Remarks cell on the sheet and each new entry ' +
+        'adds a point to the trend.</div>') +
+    '</div>';
+}
+
+function printPet() {
+  var name = UI.currentPet, pet = null;
+  PETS.forEach(function (p) { if (p.name === name) pet = p; });
+  if (!pet) return;
+  document.getElementById('printDoc').innerHTML = printDocHtml(pet);
+  document.body.classList.add('printing');
+  var done = function () {
+    document.body.classList.remove('printing');
+    window.removeEventListener('afterprint', done);
+  };
+  window.addEventListener('afterprint', done);
+  window.__printDocReady = pet.name;
+  setTimeout(function () { window.print(); }, 80);
+}
+
 function vacBlockHtml(p, kind, label) {
   var i = vacInfo(p, kind);
   return '<div class="astat" style="cursor:default;border-top-color:' +
@@ -400,6 +486,7 @@ function render() {
   renderVacTable();
   renderMedical();
   renderExpenses();
+  renderForecast();
 }
 
 document.addEventListener('click', function (e) {
@@ -426,6 +513,7 @@ document.addEventListener('click', function (e) {
     return;
   }
 
+  if (t.id === 'lbPrint') { printPet(); return; }
   if (t.id === 'lbClose' || t.id === 'lb') { closeLb(); }
 });
 
@@ -437,4 +525,11 @@ document.addEventListener('keydown', function (e) {
   var s = document.getElementById('search');
   if (s) s.addEventListener('input', function () { UI.search = this.value; renderPets(); });
   render();
+
+  /* installable + offline (https only, so local dev stays uncached) */
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () { /* offline is a bonus */ });
+    });
+  }
 })();

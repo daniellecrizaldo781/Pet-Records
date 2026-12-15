@@ -1,5 +1,5 @@
 window.PET_DATA = {
- "generated": "16 Dec 2026, 07:35 AM",
+ "generated": "15 Dec 2026, 11:48 PM UTC",
  "sheetId": "13s3Vc3y6WVp9-6krtCtCNq7EcFEjV2sBK78Nm0qfeOc",
  "tab": "Vet Record",
  "blocks": [
@@ -41,7 +41,8 @@ window.PET_DATA = {
     ],
     "undated": false
    },
-   "medical": []
+   "medical": [],
+   "weights": []
   },
   {
    "name": "Astra",
@@ -67,7 +68,8 @@ window.PET_DATA = {
     ],
     "undated": false
    },
-   "medical": []
+   "medical": [],
+   "weights": []
   },
   {
    "name": "Thalia",
@@ -93,7 +95,8 @@ window.PET_DATA = {
     ],
     "undated": false
    },
-   "medical": []
+   "medical": [],
+   "weights": []
   },
   {
    "name": "Tekla",
@@ -119,7 +122,8 @@ window.PET_DATA = {
     ],
     "undated": false
    },
-   "medical": []
+   "medical": [],
+   "weights": []
   },
   {
    "name": "Anya",
@@ -145,7 +149,8 @@ window.PET_DATA = {
     ],
     "undated": false
    },
-   "medical": []
+   "medical": [],
+   "weights": []
   },
   {
    "name": "Tyla",
@@ -181,7 +186,8 @@ window.PET_DATA = {
      "followUp": "2026-12-29",
      "followUpText": "29-Dec-2026"
     }
-   ]
+   ],
+   "weights": []
   },
   {
    "name": "Peanut",
@@ -207,7 +213,8 @@ window.PET_DATA = {
     ],
     "undated": false
    },
-   "medical": []
+   "medical": [],
+   "weights": []
   },
   {
    "name": "Stormy",
@@ -232,7 +239,14 @@ window.PET_DATA = {
     ],
     "undated": false
    },
-   "medical": []
+   "medical": [],
+   "weights": [
+    {
+     "date": "2026-12-03",
+     "kg": 0.3,
+     "text": "Weight: 300g"
+    }
+   ]
   },
   {
    "name": "Pepper",
@@ -257,7 +271,14 @@ window.PET_DATA = {
     ],
     "undated": false
    },
-   "medical": []
+   "medical": [],
+   "weights": [
+    {
+     "date": "2026-12-03",
+     "kg": 0.3,
+     "text": "Weight: 300g"
+    }
+   ]
   },
   {
    "name": "Waffle",
@@ -282,7 +303,14 @@ window.PET_DATA = {
     ],
     "undated": false
    },
-   "medical": []
+   "medical": [],
+   "weights": [
+    {
+     "date": "2026-12-03",
+     "kg": 0.5,
+     "text": "Weight: 500g"
+    }
+   ]
   },
   {
    "name": "Callie",
@@ -307,7 +335,14 @@ window.PET_DATA = {
     ],
     "undated": false
    },
-   "medical": []
+   "medical": [],
+   "weights": [
+    {
+     "date": "2026-12-03",
+     "kg": 0.4,
+     "text": "Weight: 400g"
+    }
+   ]
   },
   {
    "name": "Nuggets",
@@ -332,7 +367,14 @@ window.PET_DATA = {
     ],
     "undated": false
    },
-   "medical": []
+   "medical": [],
+   "weights": [
+    {
+     "date": "2026-12-03",
+     "kg": 0.5,
+     "text": "Weight: 500g"
+    }
+   ]
   },
   {
    "name": "Gilbert",
@@ -357,7 +399,14 @@ window.PET_DATA = {
     ],
     "undated": false
    },
-   "medical": []
+   "medical": [],
+   "weights": [
+    {
+     "date": "2026-12-03",
+     "kg": 0.4,
+     "text": "Weight: 400g"
+    }
+   ]
   },
   {
    "name": "Otlum",
@@ -382,7 +431,14 @@ window.PET_DATA = {
     ],
     "undated": false
    },
-   "medical": []
+   "medical": [],
+   "weights": [
+    {
+     "date": "2026-12-03",
+     "kg": 0.4,
+     "text": "Weight: 400g"
+    }
+   ]
   },
   {
    "name": "Toffee",
@@ -407,9 +463,20 @@ window.PET_DATA = {
     ],
     "undated": false
    },
-   "medical": []
+   "medical": [],
+   "weights": [
+    {
+     "date": "2026-12-03",
+     "kg": 0.5,
+     "text": "Weight: 500g"
+    }
+   ]
   }
  ],
+ "intervals": {
+  "rabies": 12,
+  "deworm": 6
+ },
  "ledger": {
   "rows": [
    {
