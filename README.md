@@ -9,7 +9,8 @@ and **vet expenses**. Reads the Google Sheet directly — no editing here, edit 
 ## How it works
 
 ```
-Google Sheet "Vet Record"  ->  sync_sheets.py  ->  data.js  ->  index.html (static page)
+Google Sheet "Vet Record"  ->  sync_sheets.py  ->  data.js   ->  index.html (static page)
+                                             \->  pets.ics  ->  phone / Google calendar
                                  ^
                                  GitHub Action every 15 min (.github/workflows/sync.yml)
 ```
@@ -47,13 +48,29 @@ Counters are **per pet × vaccine** (15 pets × 2 vaccines = 30 rows).
   MEDICAL RECORDS block. A `Follow Up` date inside 30 days raises an alert.
 - **Expenses**: every non-zero `Cost` cell (vaccines + medical) becomes an expense entry.
 
-## Alerts
+## Alerts — subscribe once, it stays current
 
-A web page cannot push a notification while it is closed, so the reliable alert is the
-calendar: press **📅 Add these to my calendar** (or "Add all due dates") and import the
-`.ics` into your phone — every event carries a **7-days-before** and a **day-of** alarm.
-On top of that, anything overdue or due within 30 days is shown in red/amber the moment the
-page opens.
+The scheduled tasks publish a **calendar feed**:
+
+```
+https://petrecords.daniellecrizaldo.com/pets.ics
+```
+
+`sync_sheets.py` rewrites it on every run (every 15 min), so the feed always holds the
+current due dates — renewals plus vet follow-ups, each with a **7-days-before** and a
+**day-of** alarm. Subscribe to it once instead of importing events by hand:
+
+- **iPhone / iPad**: Settings → Apps → Calendar → Accounts → Add Account → Other →
+  Add Subscribed Calendar → paste the URL → Next → leave **Remove Alarms OFF** → Save.
+- **Google Calendar**: desktop web → *Other calendars* → **+** → **From URL** → paste → Add.
+  (The Google Calendar app has no URL-subscribe button; add it on the web and it shows up
+  in the app on every device.)
+
+Subscribed calendars refresh a few times a day, not instantly — iOS on open/background
+fetch, Google every few hours. A web page can never push a notification while it is
+closed, so this feed is the closest thing to a real reminder. On top of that, anything
+overdue or due within 30 days is shown in red/amber the moment the page opens, and the
+**📅** buttons still exist for one-off imports.
 
 ## Local run
 
