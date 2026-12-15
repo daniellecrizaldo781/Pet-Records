@@ -169,14 +169,13 @@ function renderVacTable() {
   if (!rows.length) { el.innerHTML = '<div class="muted">Nothing in this filter.</div>'; return; }
 
   var h = '<table><thead><tr><th>Pet</th><th>Due / renewal</th><th>Status</th>' +
-    '<th>On the sheet</th><th>Remarks</th><th class="n">Cost</th></tr></thead><tbody>';
+    '<th>Remarks</th><th class="n">Cost</th></tr></thead><tbody>';
   rows.forEach(function (r) {
     var i = r.info;
     h += '<tr><td class="nowrap"><b>' + esc(r.pet) + '</b></td>' +
       '<td class="nowrap">' + (i.due ? fmtDate(i.due) : '—') +
         (i.days !== null ? ' <span class="muted">(' + relDays(i.days) + ')</span>' : '') + '</td>' +
       '<td>' + statusTag(i) + '</td>' +
-      '<td class="nowrap muted">' + esc(i.last ? (i.last.dateText || fmtDate(i.last.date)) : '—') + '</td>' +
       '<td class="muted">' + esc(i.last && i.last.remarks ? i.last.remarks : '—') + '</td>' +
       '<td class="n">' + (i.last && i.last.cost ? money(i.last.cost) : '—') + '</td></tr>';
   });
