@@ -242,6 +242,46 @@ function nextDay(iso) {
   d.setDate(d.getDate() + 1);
   return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
 }
+function downloadICSKind(kind) {
+  var label = kind === 'rabies' ? 'Anti-Rabies' : 'Deworm';
+  var items = [];
+  PETS.forEach(function (p) {
+    var i = vacInfo(p, kind);
+    if (!i.due) return;
+    items.push({
+      due: i.due,
+      title: p.name + ' — ' + label + ' renewal',
+      desc: label + ' renewal for ' + p.name + '. (From the Pet Records sheet.)'
+    });
+  });
+  writeICS(items);
+}
+
+function writeICS(items) {
+  if (!items.length) { alert('Nothing to add — no dated items yet.'); return; }
+  var lines = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Pet Records//EN',
+    'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'
+  ];
+  items.forEach(function (it, i) {
+    var d = it.due.replace(/-/g, '');
+    lines.push('BEGIN:VEVENT');
+    lines.push('UID:pet' + i + '-' + d + '@petrecords');
+    lines.push('DTSTAMP:' + icsStamp());
+    lines.push('DTSTART;VALUE=DATE:' + d);
+    lines.push('DTEND;VALUE=DATE:' + nextDay(it.due).replace(/-/g, ''));
+    lines.push('SUMMARY:' + icsEsc(it.title));
+    lines.push('DESCRIPTION:' + icsEsc(it.desc));
+    lines.push('BEGIN:VALARM', 'TRIGGER:-P7D', 'ACTION:DISPLAY',
+               'DESCRIPTION:' + icsEsc(it.title + ' — 1 week to go'), 'END:VALARM');
+    lines.push('BEGIN:VALARM', 'TRIGGER:-PT9H', 'ACTION:DISPLAY',
+               'DESCRIPTION:' + icsEsc(it.title + ' — today'), 'END:VALARM');
+    lines.push('END:VEVENT');
+  });
+  lines.push('END:VCALENDAR');
+  saveFile('pet-records-reminders.ics', lines.join('\r\n'), 'text/calendar');
+}
+
 function downloadICS(scope) {
   var items = [];
   if (scope === 'all') {

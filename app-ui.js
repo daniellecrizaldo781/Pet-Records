@@ -1,7 +1,7 @@
 /* app-ui.js — rendering, navigation, pet detail lightbox */
 'use strict';
 
-var UI = { page: 'overview', vacFilter: 'all', search: '' };
+var UI = { page: 'overview', vacKind: 'rabies', vacFilter: 'all', search: '' };
 
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
@@ -16,7 +16,7 @@ function setPage(p) {
 }
 
 function gotoVacFilter(f) {
-  UI.vacFilter = f;
+  UI.vacFilter = (UI.vacFilter === f && UI.page === 'vaccines') ? 'all' : f;
   setPage('vaccines');
 }
 
@@ -122,37 +122,57 @@ function renderOverviewExp() {
   box.innerHTML = h;
 }
 
-/* ================= VACCINES ================= */
-function renderVacChips() {
-  var c = countStatus(), rows = allVacRows().length;
-  var chips = [
-    { f: 'all', l: 'All', n: rows },
-    { f: 'overdue', l: 'Overdue', n: c.overdue },
-    { f: 'soon', l: 'Due 30d', n: c.soon },
-    { f: 'upcoming', l: 'Coming 90d', n: c.upcoming },
-    { f: 'ok', l: 'Scheduled', n: c.ok },
-    { f: 'nodate', l: 'No date', n: c.nodate }
+/* ================= VACCINES (one tab per vaccine type) ================= */
+function kindRows(kind) {
+  return allVacRows().filter(function (r) { return r.kind === kind; });
+}
+function kindLabel(kind) { return kind === 'deworm' ? 'Deworm' : 'Anti-Rabies'; }
+
+function renderVacTabs() {
+  var tabs = [{ k: 'rabies' }, { k: 'deworm' }];
+  document.getElementById('vacTabs').innerHTML = tabs.map(function (t) {
+    return '<button class="chip' + (UI.vacKind === t.k ? ' active' : '') + '" type="button" ' +
+      'data-vkind="' + t.k + '">' + kindLabel(t.k) + ' <span class="c">' + kindRows(t.k).length +
+      '</span></button>';
+  }).join('');
+  document.getElementById('vacTitle').textContent = kindLabel(UI.vacKind) + ' schedule';
+}
+
+function renderVacStats() {
+  var rows = kindRows(UI.vacKind);
+  var c = { overdue: 0, soon: 0, upcoming: 0, ok: 0, nodate: 0 };
+  rows.forEach(function (r) { c[r.info.status] = (c[r.info.status] || 0) + 1; });
+  var cards = [
+    { k: 'bad', n: c.overdue, l: 'Overdue', f: 'overdue' },
+    { k: 'warn', n: c.soon, l: 'Due in 30 days', f: 'soon' },
+    { k: 'lav', n: c.upcoming + c.ok, l: 'Coming up', f: 'upcoming' },
+    { k: 'ok', n: c.nodate, l: 'No date yet', f: 'nodate' }
   ];
-  document.getElementById('vacChips').innerHTML = chips.map(function (x) {
-    return '<button class="chip' + (UI.vacFilter === x.f ? ' active' : '') + '" type="button" ' +
-      'data-vac="' + x.f + '">' + x.l + ' <span class="c">' + x.n + '</span></button>';
+  document.getElementById('vacStats').innerHTML = cards.map(function (x) {
+    return '<button class="astat ' + x.k + (UI.vacFilter === x.f ? ' on' : '') + '" type="button" ' +
+      'data-vac="' + x.f + '"><span class="n">' + x.n + '</span><span class="l">' + x.l +
+      '</span></button>';
   }).join('');
 }
 
 function renderVacTable() {
-  var rows = allVacRows();
-  if (UI.vacFilter !== 'all') rows = rows.filter(function (r) { return r.info.status === UI.vacFilter; });
+  var rows = kindRows(UI.vacKind);
+  if (UI.vacFilter !== 'all') {
+    rows = rows.filter(function (r) {
+      if (UI.vacFilter === 'upcoming') return r.info.status === 'upcoming' || r.info.status === 'ok';
+      return r.info.status === UI.vacFilter;
+    });
+  }
   rows = sortByDue(rows);
   var el = document.getElementById('vacTable');
 
   if (!rows.length) { el.innerHTML = '<div class="muted">Nothing in this filter.</div>'; return; }
 
-  var h = '<table><thead><tr><th>Pet</th><th>Vaccine</th><th>Due / renewal</th><th>Status</th>' +
+  var h = '<table><thead><tr><th>Pet</th><th>Due / renewal</th><th>Status</th>' +
     '<th>On the sheet</th><th>Remarks</th><th class="n">Cost</th></tr></thead><tbody>';
   rows.forEach(function (r) {
     var i = r.info;
     h += '<tr><td class="nowrap"><b>' + esc(r.pet) + '</b></td>' +
-      '<td class="nowrap">' + esc(r.label) + '</td>' +
       '<td class="nowrap">' + (i.due ? fmtDate(i.due) : '—') +
         (i.days !== null ? ' <span class="muted">(' + relDays(i.days) + ')</span>' : '') + '</td>' +
       '<td>' + statusTag(i) + '</td>' +
@@ -376,7 +396,8 @@ function render() {
   renderAlerts();
   renderPets();
   renderOverviewExp();
-  renderVacChips();
+  renderVacTabs();
+  renderVacStats();
   renderVacTable();
   renderMedical();
   renderExpenses();
@@ -386,6 +407,9 @@ document.addEventListener('click', function (e) {
   var t = e.target;
   var nav = t.closest ? t.closest('[data-page]') : null;
   if (nav && nav.classList.contains('nav-btn')) { setPage(nav.getAttribute('data-page')); return; }
+
+  var vk = t.closest ? t.closest('[data-vkind]') : null;
+  if (vk) { UI.vacKind = vk.getAttribute('data-vkind'); UI.vacFilter = 'all'; render(); return; }
 
   var vac = t.closest ? t.closest('[data-vac]') : null;
   if (vac) { gotoVacFilter(vac.getAttribute('data-vac')); return; }
@@ -397,7 +421,11 @@ document.addEventListener('click', function (e) {
   if (got) { e.preventDefault(); setPage(got.getAttribute('data-goto')); return; }
 
   var ics = t.closest ? t.closest('[data-ics]') : null;
-  if (ics) { downloadICS(ics.getAttribute('data-ics')); return; }
+  if (ics) {
+    var sc = ics.getAttribute('data-ics');
+    if (sc === 'kind') downloadICSKind(UI.vacKind); else downloadICS(sc);
+    return;
+  }
 
   if (t.id === 'lbClose' || t.id === 'lb') { closeLb(); }
 });

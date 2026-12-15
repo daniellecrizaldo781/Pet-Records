@@ -11,7 +11,7 @@ and **vet expenses**. Reads the Google Sheet directly — no editing here, edit 
 ```
 Google Sheet "Vet Record"  ->  sync_sheets.py  ->  data.js  ->  index.html (static page)
                                  ^
-                                 hourly GitHub Action (.github/workflows/sync.yml)
+                                 GitHub Action every 15 min (.github/workflows/sync.yml)
 ```
 
 `data.js` is generated. Never edit it by hand — the next sync overwrites it.
@@ -21,7 +21,7 @@ Google Sheet "Vet Record"  ->  sync_sheets.py  ->  data.js  ->  index.html (stat
 | Page | Shows |
 |---|---|
 | **Overview** | Overdue / due-in-30-days / coming-in-90-days / no-date counters, the alert banner, every pet as a card (tap = detail), vet spend snapshot |
-| **Vaccines** | One row per pet × vaccine, sorted soonest first, with filter pills and an "add all due dates to calendar" button |
+- **Vaccines** | Two tabs — **Anti-Rabies** and **Deworm** — each with its own overdue / due-in-30 / coming-up / no-date counters, a soonest-first table and its own "add these dates to calendar" button |
 | **Medical** | Every MEDICAL RECORDS entry: condition, remarks, treatment dates, follow-up countdown, cost. Tyla's payment ledger opens underneath |
 | **Vet Expenses** | Total / this year / this month / average per pet, spend by category and by pet, every cost entry, CSV download |
 

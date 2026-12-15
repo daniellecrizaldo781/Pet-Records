@@ -63,11 +63,12 @@
 
   <!-- ============ VACCINES ============ -->
   <section class="page" id="pageVaccines" hidden>
-    <div class="chips" id="vacChips"></div>
+    <div class="chips" id="vacTabs"></div>
+    <div class="astrip" id="vacStats"></div>
     <div class="card">
       <div class="cardhead">
-        <h3>Vaccine &amp; Deworming Schedule</h3>
-        <button class="btn sm" type="button" onclick="downloadICS('all')">📅 Add all due dates to calendar</button>
+        <h3 id="vacTitle">Anti-Rabies</h3>
+        <button class="btn sm" type="button" data-ics="kind">📅 Add these dates to calendar</button>
       </div>
       <div class="tscroll" id="vacTable"></div>
       <div class="legend">“Due” = the date on the sheet while it is still ahead; once a date has passed, the next renewal is 12 months later. Sorted by soonest first.</div>
@@ -122,7 +123,7 @@
 </div>
 
 <script src="data.js?v=202612152258"></script>
-<script src="app-core.js?v=1"></script>
-<script src="app-ui.js?v=2"></script>
+<script src="app-core.js?v=2"></script>
+<script src="app-ui.js?v=3"></script>
 </body>
 </html>
