@@ -1,5 +1,5 @@
 window.PET_DATA = {
- "generated": "16 Dec 2026, 06:58 AM",
+ "generated": "16 Dec 2026, 07:11 AM",
  "sheetId": "13s3Vc3y6WVp9-6krtCtCNq7EcFEjV2sBK78Nm0qfeOc",
  "tab": "Vet Record",
  "blocks": [
@@ -173,8 +173,8 @@ window.PET_DATA = {
    },
    "medical": [
     {
-     "condition": "Pus Accumulation on Abdomen",
-     "remarks": "Underwent surgery, and boarding with meds for 6 days",
+     "condition": "Pus Accumulation on Abdomen and Anemia",
+     "remarks": "Weight: 2.2kg\nMedical Treatment: Surgical Procedure with 6-Day Hospitalization and Medication\nMedication: Pain Reliever, Antibiotic, Black Armour, Perfomicare, and Thrombocare",
      "cost": 21795.0,
      "date": "2026-12-09",
      "dateText": "9-Dec-2026 to 15-Dec-2026",
@@ -216,8 +216,15 @@ window.PET_DATA = {
     "undated": true
    },
    "deworm": {
-    "events": [],
-    "undated": true
+    "events": [
+     {
+      "date": "2026-12-19",
+      "dateText": "19-Dec-2026",
+      "remarks": "",
+      "cost": null
+     }
+    ],
+    "undated": false
    },
    "medical": []
   },
@@ -228,8 +235,15 @@ window.PET_DATA = {
     "undated": true
    },
    "deworm": {
-    "events": [],
-    "undated": true
+    "events": [
+     {
+      "date": "2026-12-19",
+      "dateText": "19-Dec-2026",
+      "remarks": "",
+      "cost": null
+     }
+    ],
+    "undated": false
    },
    "medical": []
   },
@@ -240,8 +254,15 @@ window.PET_DATA = {
     "undated": true
    },
    "deworm": {
-    "events": [],
-    "undated": true
+    "events": [
+     {
+      "date": "2026-12-19",
+      "dateText": "19-Dec-2026",
+      "remarks": "",
+      "cost": null
+     }
+    ],
+    "undated": false
    },
    "medical": []
   },
@@ -252,8 +273,15 @@ window.PET_DATA = {
     "undated": true
    },
    "deworm": {
-    "events": [],
-    "undated": true
+    "events": [
+     {
+      "date": "2026-12-19",
+      "dateText": "19-Dec-2026",
+      "remarks": "",
+      "cost": null
+     }
+    ],
+    "undated": false
    },
    "medical": []
   },
@@ -264,8 +292,15 @@ window.PET_DATA = {
     "undated": true
    },
    "deworm": {
-    "events": [],
-    "undated": true
+    "events": [
+     {
+      "date": "2026-12-19",
+      "dateText": "19-Dec-2026",
+      "remarks": "",
+      "cost": null
+     }
+    ],
+    "undated": false
    },
    "medical": []
   },
@@ -276,8 +311,15 @@ window.PET_DATA = {
     "undated": true
    },
    "deworm": {
-    "events": [],
-    "undated": true
+    "events": [
+     {
+      "date": "2026-12-19",
+      "dateText": "19-Dec-2026",
+      "remarks": "",
+      "cost": null
+     }
+    ],
+    "undated": false
    },
    "medical": []
   },
@@ -288,8 +330,15 @@ window.PET_DATA = {
     "undated": true
    },
    "deworm": {
-    "events": [],
-    "undated": true
+    "events": [
+     {
+      "date": "2026-12-19",
+      "dateText": "19-Dec-2026",
+      "remarks": "",
+      "cost": null
+     }
+    ],
+    "undated": false
    },
    "medical": []
   },
@@ -300,8 +349,15 @@ window.PET_DATA = {
     "undated": true
    },
    "deworm": {
-    "events": [],
-    "undated": true
+    "events": [
+     {
+      "date": "2026-12-19",
+      "dateText": "19-Dec-2026",
+      "remarks": "",
+      "cost": null
+     }
+    ],
+    "undated": false
    },
    "medical": []
   }
