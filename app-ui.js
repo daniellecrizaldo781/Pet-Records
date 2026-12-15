@@ -41,11 +41,15 @@ function renderStats() {
 function renderAlerts() {
   var box = document.getElementById('alertbox');
   var items = alertItems();
+  var cn = countStatus().nodate;
+  var nudge = cn ? '<div class="arow sp"><a href="#" data-vac="nodate">' + cn +
+    ' renewal' + (cn === 1 ? '' : 's') + ' still show “TBA”</a> — set a date in the Vet Record sheet ' +
+    'and the countdown starts by itself.</div>' : '';
 
   if (!items.length) {
     box.innerHTML =
       '<div class="alertbox none"><div class="ab-head"><h4>✅ No vaccine renewal is due right now</h4></div>' +
-      '<div class="arow sp">Nothing overdue and nothing due in the next 30 days.</div></div>';
+      '<div class="arow sp">Nothing overdue and nothing due in the next 30 days.</div>' + nudge + '</div>';
     return;
   }
 
@@ -62,6 +66,7 @@ function renderAlerts() {
     h += '<div class="arow sp">and ' + (items.length - 10) + ' more — ' +
       '<a href="#" data-goto="vaccines">see all</a></div>';
   }
+  h += nudge;
   h += '<div class="arow sp" style="border-top:1px dashed var(--line)">' +
     'Tapping the calendar button puts the 7-days-before + day-of reminders in your phone.</div></div>';
   box.innerHTML = h;

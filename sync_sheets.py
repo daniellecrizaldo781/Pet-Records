@@ -245,6 +245,15 @@ def parse_ledger(ws):
     return {"rows": out, "totalPaid": total_paid, "pet": pet}
 
 
+def ph_now():
+    """Sync stamp in Philippine time (the Actions runner is UTC)."""
+    try:
+        from zoneinfo import ZoneInfo
+        return datetime.datetime.now(ZoneInfo("Asia/Manila")).strftime("%d %b %Y, %I:%M %p")
+    except Exception:
+        return datetime.datetime.utcnow().strftime("%d %b %Y, %I:%M %p UTC")
+
+
 def build():
     raw = fetch_xlsx()
     wb = openpyxl.load_workbook(io.BytesIO(raw), data_only=True)
@@ -295,7 +304,7 @@ def build():
         sys.exit("GUARD: parsed 0 vaccine/medical rows - refusing to write data.js")
 
     payload = {
-        "generated": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"),
+        "generated": ph_now(),
         "sheetId": SHEET_ID,
         "tab": VET_TAB,
         "blocks": [{"kind": b["kind"], "title": b["title"]} for b in blocks],
