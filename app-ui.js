@@ -94,6 +94,7 @@ function renderPets() {
     h += '<button class="petcard" type="button" data-pet="' + esc(p.name) + '">' +
       '<span class="cname"><span class="avatar">' + esc(p.name.slice(0, 1).toUpperCase()) + '</span>' +
       '<h3>' + esc(p.name) + '</h3></span>' +
+      '<span class="pmeta">' + petMetaLine(p) + '</span>' +
       '<span class="cl"><span class="k">Rabies</span>' +
         (r.due ? fmtDate(r.due) : '—') + statusTag(r) + '</span>' +
       '<span class="cl"><span class="k">Deworm</span>' +
@@ -171,17 +172,22 @@ function renderVacTable() {
 
   if (!rows.length) { el.innerHTML = '<div class="muted">Nothing in this filter.</div>'; return; }
 
-  var h = '<table><thead><tr><th>Pet</th><th>Due / renewal</th><th>Status</th>' +
+  var h = '<table><thead><tr><th>Pet</th><th>Given</th><th>Next due</th><th>Status</th>' +
     '<th>Remarks</th><th class="n">Cost</th></tr></thead><tbody>';
   rows.forEach(function (r) {
     var i = r.info;
+    var auto = (i.source === 'interval' && i.due)
+      ? ' <span class="muted" title="no future date on the sheet, so the interval was added">+ '
+        + i.months + ' mo</span>' : '';
     h += '<tr><td class="nowrap"><b>' + esc(r.pet) + '</b></td>' +
-      '<td class="nowrap">' + (i.due ? fmtDate(i.due) : '—') +
+      '<td class="nowrap">' + (i.given ? fmtDate(i.given) : '—') + '</td>' +
+      '<td class="nowrap">' + (i.due ? fmtDate(i.due) : '—') + auto +
         (i.days !== null ? ' <span class="muted">(' + relDays(i.days) + ')</span>' : '') + '</td>' +
       '<td>' + statusTag(i) +
         (i.stale ? ' <span class="tag grey" title="newest date on the sheet is over a year old">check the sheet</span>' : '') +
         '</td>' +
-      '<td class="muted">' + esc(i.last && i.last.remarks ? i.last.remarks : '—') + '</td>' +
+      '<td class="muted">' + richHtml(i.lastNote && i.lastNote.remarksRich,
+        (i.lastNote && i.lastNote.remarks) || '—') + '</td>' +
       '<td class="n">' + (i.last && i.last.cost ? money(i.last.cost) : '—') + '</td></tr>';
   });
   h += '</tbody></table>';
@@ -209,9 +215,10 @@ function renderMedical() {
     var m = x.m, d = m.followUp ? daysUntil(m.followUp) : null;
     var hot = d !== null && d <= 7;
     h += '<div class="mrec' + (hot ? ' hot' : '') + '">' +
-      '<div class="m-top"><span class="pet">' + esc(x.pet) + '</span><b>' + esc(m.condition || 'Medical record') + '</b>' +
+      '<div class="m-top"><span class="pet">' + esc(x.pet) + '</span><b>' +
+        richHtml(m.conditionRich, m.condition || 'Medical record') + '</b>' +
       (m.followUp ? statusTag({ status: d < 0 ? 'overdue' : (d <= 30 ? 'soon' : 'ok'), days: d }) : '') + '</div>' +
-      (m.remarks ? '<p>' + esc(m.remarks) + '</p>' : '') +
+      (m.remarks ? '<p>' + richHtml(m.remarksRich, m.remarks) + '</p>' : '') +
       '<div class="m-meta">' +
         '<span>🗓 ' + esc(m.dateText || (m.date ? fmtDate(m.date) : '—')) + '</span>' +
         (m.followUp ? '<span>🔁 Follow-up ' + fmtDate(m.followUp) + ' · ' + relDays(d) + '</span>' : '') +
@@ -278,46 +285,89 @@ function renderExpenses() {
       '</span><span class="l">' + s.l + '</span></div>';
   }).join('');
 
-  var barsEl = document.getElementById('expBars');
-  if (!t.byCat.length) {
-    barsEl.innerHTML = '<div class="muted">No costs in the sheet yet.</div>';
-  } else {
-    var max = t.byCat[0].v;
-    barsEl.innerHTML = t.byCat.map(function (c) {
-      return '<div class="bar-row"><span>' + esc(c.k) + '</span>' +
-        '<span class="bar-track"><span class="bar-fill" style="width:' +
-        Math.max(4, Math.round(c.v / max * 100)) + '%"></span></span>' +
-        '<span class="bar-val">' + money0(c.v) + '</span></div>';
+  var CATS = [{ k: 'Vaccine', cls: 'v', emoji: '\uD83D\uDC89' },
+              { k: 'Deworm', cls: 'w', emoji: '\uD83E\uDDF1' },
+              { k: 'Medical', cls: 'm', emoji: '\uD83E\uDE7A' }];
+  var byCat = {};
+  t.list.forEach(function (x) {
+    var c = byCat[x.cat] || (byCat[x.cat] = { v: 0, n: 0 });
+    c.v += x.amount; c.n += 1;
+  });
+
+  /* ---- per-category cards ---- */
+  var catsEl = document.getElementById('expCats');
+  if (catsEl) {
+    catsEl.innerHTML = CATS.map(function (c) {
+      var d = byCat[c.k] || { v: 0, n: 0 };
+      return '<div class="astat catcard ' + c.cls + '">' +
+        '<span class="l">' + c.emoji + ' ' + c.k + '</span>' +
+        '<span class="n">' + money0(d.v) + '</span>' +
+        '<span class="sub">' + d.n + ' entr' + (d.n === 1 ? 'y' : 'ies') + '</span></div>';
     }).join('');
   }
 
+  /* ---- bars ---- */
+  var barsEl = document.getElementById('expBars');
+  var max = Math.max(1, Math.max.apply(null, CATS.map(function (c) {
+    return (byCat[c.k] || { v: 0 }).v;
+  })));
+  barsEl.innerHTML = CATS.map(function (c) {
+    var d = byCat[c.k] || { v: 0, n: 0 };
+    return '<div class="bar-row"><span>' + esc(c.k) + '</span>' +
+      '<span class="bar-track"><span class="bar-fill" style="width:' +
+      Math.max(3, Math.round(d.v / max * 100)) + '%"></span></span>' +
+      '<span class="bar-val">' + money0(d.v) + '</span></div>';
+  }).join('');
+
+  /* ---- pets x category pivot with a totals row ---- */
   var petEl = document.getElementById('expByPet');
-  if (!t.byPet.length) {
-    petEl.innerHTML = '<div class="muted">Nothing yet.</div>';
+  if (!t.list.length) {
+    petEl.innerHTML = '<div class="muted">No cost in the sheet yet.</div>';
   } else {
-    var ph = '<table><thead><tr><th>Pet</th><th class="n">Entries</th><th class="n">Total</th></tr></thead><tbody>';
-    var cnt = {};
-    t.list.forEach(function (x) { cnt[x.pet] = (cnt[x.pet] || 0) + 1; });
-    t.byPet.forEach(function (r) {
-      ph += '<tr><td class="nowrap"><b>' + esc(r.k) + '</b></td><td class="n">' + (cnt[r.k] || 0) +
-        '</td><td class="n">' + money(r.v) + '</td></tr>';
+    var per = {}, keys = [];
+    t.list.forEach(function (x) {
+      if (!per[x.pet]) { per[x.pet] = { n: 0, total: 0 }; keys.push(x.pet); }
+      per[x.pet][x.cat] = (per[x.pet][x.cat] || 0) + x.amount;
+      per[x.pet].n += 1;
+      per[x.pet].total += x.amount;
     });
-    ph += '<tr class="totalrow"><td>Total</td><td class="n">' + t.list.length +
-      '</td><td class="n">' + money(t.total) + '</td></tr></tbody></table>';
+    keys.sort(function (a, b) { return per[b].total - per[a].total; });
+
+    var ph = '<table class="pretty"><thead><tr><th>Pet</th>' +
+      CATS.map(function (c) { return '<th class="n">' + c.emoji + ' ' + c.k + '</th>'; }).join('') +
+      '<th class="n">Entries</th><th class="n">Total</th></tr></thead><tbody>';
+    var tot = { Vaccine: 0, Deworm: 0, Medical: 0, n: 0, total: 0 };
+    keys.forEach(function (k) {
+      var r = per[k];
+      ph += '<tr><td class="nowrap"><b>' + esc(k) + '</b></td>';
+      CATS.forEach(function (c) {
+        var v = r[c.k] || 0;
+        tot[c.k] += v;
+        ph += '<td class="n' + (v ? '' : ' zero') + '">' + (v ? money(v) : '\u2014') + '</td>';
+      });
+      tot.n += r.n; tot.total += r.total;
+      ph += '<td class="n">' + r.n + '</td><td class="n"><b>' + money(r.total) + '</b></td></tr>';
+    });
+    ph += '<tr class="totalrow"><td>All pets</td>' +
+      CATS.map(function (c) { return '<td class="n">' + money(tot[c.k]) + '</td>'; }).join('') +
+      '<td class="n">' + tot.n + '</td><td class="n">' + money(tot.total) + '</td></tr>' +
+      '</tbody></table>';
     petEl.innerHTML = ph;
   }
 
+  /* ---- every entry ---- */
   var tblEl = document.getElementById('expTable');
   if (!t.list.length) {
     tblEl.innerHTML = '<div class="muted">No expense entries yet.</div>';
     return;
   }
-  var h = '<table><thead><tr><th>Date</th><th>Pet</th><th>Category</th><th>Description</th>' +
-    '<th class="n">Amount</th></tr></thead><tbody>';
+  var cls = { Vaccine: 'v', Deworm: 'w', Medical: 'm' };
+  var h = '<table class="pretty"><thead><tr><th>Date</th><th>Pet</th><th>Category</th>' +
+    '<th>Description</th><th class="n">Amount</th></tr></thead><tbody>';
   t.list.forEach(function (x) {
     h += '<tr><td class="nowrap">' + esc(x.date ? fmtDate(x.date) : x.dateText) + '</td>' +
       '<td class="nowrap"><b>' + esc(x.pet) + '</b></td>' +
-      '<td class="nowrap"><span class="tag lav">' + esc(x.cat) + '</span></td>' +
+      '<td class="nowrap"><span class="tag cat ' + (cls[x.cat] || '') + '">' + esc(x.cat) + '</span></td>' +
       '<td class="muted">' + esc(x.desc) + '</td>' +
       '<td class="n">' + money(x.amount) + '</td></tr>';
   });
@@ -336,6 +386,8 @@ function openPet(name) {
   document.getElementById('lbTitle').textContent = p.name;
 
   var h = '';
+  h += '<div class="dmeta" style="margin:-4px 0 12px;font-size:12.5px;font-weight:700;color:var(--ink2)">' +
+    petMetaLine(p) + '</div>';
   h += '<div class="astrip" style="grid-template-columns:repeat(2,minmax(0,1fr))">' +
     vacBlockHtml(p, 'rabies', 'Anti-Rabies') + vacBlockHtml(p, 'deworm', 'Deworm') + '</div>';
 
@@ -351,7 +403,7 @@ function openPet(name) {
         '</tr></thead><tbody>';
       evs.forEach(function (e) {
         h += '<tr><td class="nowrap">' + esc(e.dateText || fmtDate(e.date)) + '</td>' +
-          '<td class="muted">' + esc(e.remarks || '—') + '</td>' +
+          '<td class="muted">' + richHtml(e.remarksRich, e.remarks || '—') + '</td>' +
           '<td class="n">' + (e.cost ? money(e.cost) : '—') + '</td></tr>';
       });
       h += '</tbody></table></div>';
@@ -365,9 +417,10 @@ function openPet(name) {
   } else {
     p.medical.forEach(function (m) {
       var d = m.followUp ? daysUntil(m.followUp) : null;
-      h += '<div class="mrec"><div class="m-top"><b>' + esc(m.condition || 'Medical record') + '</b>' +
+      h += '<div class="mrec"><div class="m-top"><b>' +
+        richHtml(m.conditionRich, m.condition || 'Medical record') + '</b>' +
         (m.followUp ? statusTag({ status: d < 0 ? 'overdue' : (d <= 30 ? 'soon' : 'ok'), days: d }) : '') + '</div>' +
-        (m.remarks ? '<p>' + esc(m.remarks) + '</p>' : '') +
+        (m.remarks ? '<p>' + richHtml(m.remarksRich, m.remarks) + '</p>' : '') +
         '<div class="m-meta"><span>🗓 ' + esc(m.dateText || '—') + '</span>' +
         (m.followUp ? '<span>🔁 ' + fmtDate(m.followUp) + '</span>' : '') +
         (m.cost ? '<span>💸 ' + money(m.cost) + '</span>' : '') + '</div></div>';

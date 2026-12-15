@@ -107,6 +107,7 @@ a{color:var(--rose-d)}
   font-size:12px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--rose),var(--lav2));
 }
 .petcard .cl{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);font-weight:700;flex-wrap:wrap}
+.petcard .pmeta{font-size:11.5px;color:var(--mauve);font-weight:700;margin-top:-3px}
 .petcard .cl .k{min-width:62px;color:var(--mauve);text-transform:uppercase;font-size:9.6px;letter-spacing:.4px}
 .petcard .cfoot{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--ink2);font-weight:700;border-top:1px dashed var(--line);padding-top:7px;margin-top:2px}
 .empty{
@@ -173,6 +174,60 @@ details.ledger[open] summary::after{content:" \25BE"}
 .lb-head h3{font-size:18px;font-weight:800}
 .lb-head .btn{margin-left:auto}
 .lb-close{border:1.5px solid var(--line);background:#fff;border-radius:10px;font-size:15px;font-weight:800;padding:4px 10px;cursor:pointer;color:var(--ink2)}
+
+/* ---------------- cuter touches ---------------- */
+body{
+  background-image:radial-gradient(rgba(232,87,142,.07) 1px,transparent 1px);
+  background-size:16px 16px;
+}
+.logo{border-radius:50%}
+.nav-btn{border-radius:999px}
+.btn{border-radius:999px}
+.tag{border-radius:999px}
+.astat{border-radius:18px}
+.card{border-radius:18px}
+.petcard{border-radius:20px;position:relative;overflow:hidden}
+.petcard::after{
+  content:"🐾";position:absolute;right:4px;bottom:0;font-size:40px;
+  opacity:.05;pointer-events:none;line-height:1;
+}
+.petcard .avatar{
+  border-radius:50%;width:34px;height:34px;flex:0 0 34px;font-size:14px;
+  box-shadow:0 3px 10px rgba(201,59,114,.28);
+}
+.petcard:hover{transform:translateY(-4px) rotate(-.4deg)}
+.mrec{border-radius:14px}
+.chip{border-radius:999px}
+.cardhead h3{letter-spacing:.5px}
+
+/* category flavour */
+.astat.catcard .l{display:flex;align-items:center;gap:6px}
+.astat.catcard .sub{font-size:10.5px;font-weight:800;color:var(--ink2);text-transform:uppercase;letter-spacing:.4px}
+.astat.catcard.v{border-top-color:#B99BDD}.astat.catcard.v .n{color:#7A5AA8}
+.astat.catcard.w{border-top-color:#7FCBA6}.astat.catcard.w .n{color:#2F7F5C}
+.astat.catcard.m{border-top-color:var(--rose)}
+.tag.cat.v{background:var(--lav);color:#7A5AA8}
+.tag.cat.w{background:#E4F6EC;color:#2F7F5C}
+.tag.cat.m{background:#FDE7EC;color:var(--rose-d)}
+
+/* pretty tables (expenses) */
+table.pretty{
+  border-collapse:separate;border-spacing:0;border:1px solid var(--line);
+  border-radius:14px;overflow:hidden;box-shadow:0 8px 22px rgba(201,59,114,.09);
+  background:#fff;
+}
+table.pretty thead th{
+  background:linear-gradient(180deg,#FFE9F3,#FFD6E9);color:var(--rose-d);font-weight:800;
+  border-bottom:2px solid var(--rose);font-size:10.5px;letter-spacing:.5px;
+}
+table.pretty tbody td{border-bottom:1px solid var(--line)}
+table.pretty tbody tr:nth-child(even) td{background:#FFFAFC}
+table.pretty tbody tr:hover td{background:#FFF1F7}
+table.pretty tbody tr:last-child td{border-bottom:0}
+table.pretty tr.totalrow td{
+  background:#FFE1EE;font-weight:800;border-top:2px solid var(--rose);border-bottom:0;
+}
+table.pretty td.zero{color:#D3C1CB}
 
 /* ---------------- responsive ---------------- */
 @media (max-width:1000px){

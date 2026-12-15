@@ -34,7 +34,9 @@ MONTHS = {
     "jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
     "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12,
 }
-DATE_RE = re.compile(r"(\d{1,2})\s*[-\s/]\s*([A-Za-z]{3,9})\s*[-\s/,]\s*(\d{4}|\d{2})")
+DATE_RE = re.compile(r"(\d{1,2})\s*[-\s/]\s*([A-Za-z]{3,9})\s*[-\s/,.]\s*(\d{4}|\d{2})")
+# month-first, e.g. "June 8.2025" / "Jun 8, 2025" (hand-maintained sheets use dots)
+DATE_RE_MD = re.compile(r"([A-Za-z]{3,9})\s+(\d{1,2})\s*[-,.\s/]*\s*(\d{4}|\d{2})")
 ISO_RE = re.compile(r"(\d{4})-(\d{1,2})-(\d{1,2})")
 
 
@@ -74,6 +76,14 @@ def to_iso(v):
             if y < 100:
                 y += 2000
             return "%04d-%02d-%02d" % (y, mon, int(m.group(1)))
+    m = DATE_RE_MD.search(s)
+    if m:
+        mon = MONTHS.get(m.group(1)[:3].lower())
+        if mon:
+            y = int(m.group(3))
+            if y < 100:
+                y += 2000
+            return "%04d-%02d-%02d" % (y, mon, int(m.group(2)))
     return None
 
 
@@ -110,7 +120,63 @@ def grid(ws):
     return rows
 
 
-def parse_vet_tab(ws):
+NS = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+
+
+def _merge_runs(runs):
+    out = []
+    for t, b, i in runs:
+        if out and out[-1][1] == b and out[-1][2] == i:
+            out[-1][0] += t
+        else:
+            out.append([t, b, i])
+    return out
+
+
+def load_rich(raw):
+    """plain cell text -> [[text, bold, italic], ...] for cells the sheet really
+    formats. Built from sharedStrings.xml, which keeps the per-run <b>/<i> flags
+    that openpyxl throws away. A text that also appears unformatted is skipped,
+    so this can never bold something she did not bold."""
+    try:
+        import zipfile
+        from xml.etree import ElementTree as ET
+        z = zipfile.ZipFile(io.BytesIO(raw))
+        root = ET.fromstring(z.read("xl/sharedStrings.xml").decode("utf-8"))
+    except Exception:
+        return {}
+
+    seen = {}
+    for si in root.findall(NS + "si"):
+        runs_el = si.findall(NS + "r")
+        if runs_el:
+            parts, runs = [], []
+            for r in runs_el:
+                rpr = r.find(NS + "rPr")
+                b = rpr is not None and rpr.find(NS + "b") is not None
+                i = rpr is not None and rpr.find(NS + "i") is not None
+                t = "".join((x.text or "") for x in r.findall(NS + "t"))
+                parts.append(t)
+                runs.append([t, b, i])
+            plain = "".join(parts)
+            seen.setdefault(plain, []).append(runs)
+        else:
+            t = "".join((x.text or "") for x in si.findall(NS + "t"))
+            if t:
+                seen.setdefault(t, []).append(None)
+
+    out = {}
+    for plain, entries in seen.items():
+        if not plain.strip() or any(e is None for e in entries):
+            continue
+        runs = _merge_runs(entries[0])
+        if any(b or i for _, b, i in runs):
+            out[plain] = runs
+    return out
+
+
+def parse_vet_tab(ws, rich=None):
+    rich = rich or {}
     rows = grid(ws)
     ncols = len(rows[0]) if rows else 0
 
@@ -141,52 +207,78 @@ def parse_vet_tab(ws):
             continue
 
         if low == "pet name":
-            # vaccine blocks: header row carries Date/Remarks/Cost triples
+            # Read the layout from the column LABELS, so adding columns (Birthday,
+            # Gender, ...) can never shift the date/cost groups again.
+            labels = row
+            if kind == "medical":
+                labels = rows[i + 1] if i + 1 < len(rows) else []
+
+            def find_col(*names):
+                for src in (labels, row):
+                    for c in range(1, len(src)):
+                        if text(src[c]).strip().lower() in names:
+                            return c
+                return None
+
+            groups = []
             if kind in ("rabies", "deworm"):
-                groups = []
-                for c in range(1, ncols):
-                    if text(row[c]).lower() == "date":
+                for c in range(1, len(labels)):
+                    if text(labels[c]).strip().lower() == "date":
                         groups.append({"date": c, "remarks": c + 1, "cost": c + 2})
-                layout = groups
             else:
-                # medical block: the row AFTER "Pet Name" carries the sub-labels
-                nxt = rows[i + 1] if i + 1 < len(rows) else []
-                groups = []
-                for c in range(1, len(nxt)):
-                    if text(nxt[c]).lower() == "condition":
+                for c in range(1, len(labels)):
+                    if text(labels[c]).strip().lower() == "condition":
                         groups.append({
                             "cond": c, "remarks": c + 1, "cost": c + 2,
                             "date": c + 3, "follow": c + 4,
                         })
-                layout = groups
+            layout = {
+                "groups": groups,
+                "birthday": find_col("birthday", "birthdate", "date of birth"),
+                "gender": find_col("gender", "sex"),
+            }
             continue
 
         if not layout:
             continue
 
+        def cell(idx):
+            return row[idx] if (idx is not None and idx < len(row)) else None
+
         pet = {"name": first}
+        b_raw = cell(layout.get("birthday"))
+        b_iso = to_iso(b_raw)
+        if b_iso or text(b_raw):
+            pet["birthday"] = b_iso
+            pet["birthdayText"] = text(b_raw)
+        g_val = text(cell(layout.get("gender")))
+        if g_val:
+            pet["gender"] = g_val
 
         if kind in ("rabies", "deworm"):
             events = []
-            for g in layout:
+            for g in layout["groups"]:
                 raw_date = row[g["date"]] if g["date"] < len(row) else None
                 remarks = text(row[g["remarks"]]) if g["remarks"] < len(row) else ""
                 cost = num(row[g["cost"]]) if g["cost"] < len(row) else None
                 iso = to_iso(raw_date)
                 raw_txt = text(raw_date)
                 if iso or remarks or cost:
-                    events.append({
+                    ev = {
                         "date": iso,
                         "dateText": raw_txt,
                         "remarks": remarks,
                         "cost": cost,
-                    })
+                    }
+                    if remarks and remarks in rich:
+                        ev["remarksRich"] = rich[remarks]
+                    events.append(ev)
             pet["events"] = events
             # "TBA" in a Date cell is a real state: the pet has no renewal date yet
             pet["undated"] = not any(e["date"] for e in events)
         else:
             recs = []
-            for g in layout:
+            for g in layout["groups"]:
                 get = lambda k: row[g[k]] if g[k] < len(row) else None
                 cond = text(get("cond"))
                 remarks = text(get("remarks"))
@@ -197,7 +289,7 @@ def parse_vet_tab(ws):
                 follow = to_iso(get("follow"))
                 follow_txt = text(get("follow"))
                 if cond or remarks or cost or date_txt:
-                    recs.append({
+                    rec = {
                         "condition": cond,
                         "remarks": remarks,
                         "cost": cost,
@@ -205,7 +297,12 @@ def parse_vet_tab(ws):
                         "dateText": date_txt,
                         "followUp": follow,
                         "followUpText": follow_txt,
-                    })
+                    }
+                    if cond and cond in rich:
+                        rec["conditionRich"] = rich[cond]
+                    if remarks and remarks in rich:
+                        rec["remarksRich"] = rich[remarks]
+                    recs.append(rec)
             pet["records"] = recs
 
         cur["pets"].append(pet)
@@ -321,16 +418,28 @@ def _ics_esc(s):
             .replace(",", "\\,").replace("\n", "\\n"))
 
 
-def next_due(events, months=12):
-    """Same rule as the dashboard: a future date IS the renewal date; a past date
-    was the shot, so the next renewal is 12 months later."""
-    dated = [e for e in events if e.get("date")]
+def given_and_next(events, months):
+    """Split the row into what actually happened and what is still coming.
+
+    - given  = the latest date that is today or earlier (the shot that happened)
+    - next   = the earliest date still ahead of today, when the sheet lists one
+               (she writes the next due date in the following Date column), else
+               given + the vaccine's interval.
+
+    Returns (given, next_due, source) where source is 'sheet' | 'interval' | 'none'.
+    """
+    today = _today().strftime("%Y-%m-%d")
+    dated = sorted([e for e in events if e.get("date")], key=lambda e: e["date"])
     if not dated:
-        return None
-    due = max(dated, key=lambda e: e["date"])["date"]
-    if _days_until(due) < 0:
-        due = _add_months(due, months)
-    return due
+        return None, None, "none"
+    past = [e for e in dated if e["date"] <= today]
+    future = [e for e in dated if e["date"] > today]
+    given = past[-1]["date"] if past else None
+    if future:
+        return given, future[0]["date"], "sheet"
+    if given:
+        return given, _add_months(given, months), "interval"
+    return None, dated[0]["date"], "sheet"
 
 
 def build_ics(payload):
@@ -340,7 +449,7 @@ def build_ics(payload):
     for p in payload["pets"]:
         slug = "".join(ch for ch in p["name"].lower() if ch.isalnum()) or "pet"
         for kind, label in (("rabies", "Anti-Rabies"), ("deworm", "Deworm")):
-            due = next_due(p[kind]["events"], INTERVALS.get(kind, 12))
+            due = p[kind].get("nextDue")
             if due:
                 items.append({
                     "uid": "%s-%s@petrecords" % (slug, kind),
@@ -399,7 +508,8 @@ def build():
     if VET_TAB not in wb.sheetnames:
         sys.exit("Tab %r not found. Tabs present: %s" % (VET_TAB, wb.sheetnames))
 
-    blocks = parse_vet_tab(wb[VET_TAB])
+    rich = load_rich(raw)
+    blocks = parse_vet_tab(wb[VET_TAB], rich)
     ledger = None
     for name in wb.sheetnames:
         if name.strip().lower() == LEDGER_TAB.strip().lower():
@@ -432,9 +542,20 @@ def build():
                 tgt["medical"] = p.get("records", [])
             else:
                 tgt[b["kind"]] = {"events": p.get("events", []), "undated": p.get("undated", False)}
+            for key in ("birthday", "birthdayText", "gender"):
+                if p.get(key) and not tgt.get(key):
+                    tgt[key] = p[key]
 
     for pet in pets:
-        pet["weights"] = parse_weights(pet["rabies"]["events"] + pet["deworm"]["events"])
+        for kind in ("rabies", "deworm"):
+            given, nxt, src = given_and_next(pet[kind]["events"], INTERVALS.get(kind, 12))
+            pet[kind]["given"] = given
+            pet[kind]["nextDue"] = nxt
+            pet[kind]["source"] = src
+        notes = list(pet["rabies"]["events"]) + list(pet["deworm"]["events"])
+        for rec in pet["medical"]:
+            notes.append({"date": rec.get("date"), "remarks": rec.get("remarks")})
+        pet["weights"] = parse_weights(notes)
 
     # ---- sanity gate: never publish an empty dashboard ----
     n_events = sum(len(p["rabies"]["events"]) + len(p["deworm"]["events"]) for p in pets)

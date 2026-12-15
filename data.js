@@ -1,5 +1,5 @@
 window.PET_DATA = {
- "generated": "15 Dec 2026, 11:48 PM UTC",
+ "generated": "15 Dec 2026, 11:54 PM UTC",
  "sheetId": "13s3Vc3y6WVp9-6krtCtCNq7EcFEjV2sBK78Nm0qfeOc",
  "tab": "Vet Record",
  "blocks": [
@@ -28,7 +28,10 @@ window.PET_DATA = {
       "cost": null
      }
     ],
-    "undated": false
+    "undated": false,
+    "given": null,
+    "nextDue": "2027-01-06",
+    "source": "sheet"
    },
    "deworm": {
     "events": [
@@ -39,9 +42,15 @@ window.PET_DATA = {
       "cost": null
      }
     ],
-    "undated": false
+    "undated": false,
+    "given": null,
+    "nextDue": "2027-01-06",
+    "source": "sheet"
    },
    "medical": [],
+   "birthday": "2024-08-23",
+   "birthdayText": "23-Aug-2024",
+   "gender": "Female",
    "weights": []
   },
   {
@@ -55,7 +64,10 @@ window.PET_DATA = {
       "cost": null
      }
     ],
-    "undated": false
+    "undated": false,
+    "given": null,
+    "nextDue": "2027-01-06",
+    "source": "sheet"
    },
    "deworm": {
     "events": [
@@ -66,9 +78,15 @@ window.PET_DATA = {
       "cost": null
      }
     ],
-    "undated": false
+    "undated": false,
+    "given": null,
+    "nextDue": "2027-01-06",
+    "source": "sheet"
    },
    "medical": [],
+   "birthday": "2025-03-23",
+   "birthdayText": "23-Mar-2025",
+   "gender": "Female",
    "weights": []
   },
   {
@@ -82,7 +100,10 @@ window.PET_DATA = {
       "cost": null
      }
     ],
-    "undated": false
+    "undated": false,
+    "given": null,
+    "nextDue": "2027-02-07",
+    "source": "sheet"
    },
    "deworm": {
     "events": [
@@ -93,9 +114,15 @@ window.PET_DATA = {
       "cost": null
      }
     ],
-    "undated": false
+    "undated": false,
+    "given": null,
+    "nextDue": "2027-02-07",
+    "source": "sheet"
    },
    "medical": [],
+   "birthday": "2025-07-24",
+   "birthdayText": "24-Jul-2025",
+   "gender": "Female",
    "weights": []
   },
   {
@@ -109,7 +136,10 @@ window.PET_DATA = {
       "cost": null
      }
     ],
-    "undated": false
+    "undated": false,
+    "given": null,
+    "nextDue": "2027-02-07",
+    "source": "sheet"
    },
    "deworm": {
     "events": [
@@ -120,9 +150,15 @@ window.PET_DATA = {
       "cost": null
      }
     ],
-    "undated": false
+    "undated": false,
+    "given": null,
+    "nextDue": "2027-02-07",
+    "source": "sheet"
    },
    "medical": [],
+   "birthday": "2025-07-24",
+   "birthdayText": "24-Jul-2025",
+   "gender": "Male",
    "weights": []
   },
   {
@@ -136,7 +172,10 @@ window.PET_DATA = {
       "cost": null
      }
     ],
-    "undated": false
+    "undated": false,
+    "given": null,
+    "nextDue": "2027-02-07",
+    "source": "sheet"
    },
    "deworm": {
     "events": [
@@ -147,9 +186,15 @@ window.PET_DATA = {
       "cost": null
      }
     ],
-    "undated": false
+    "undated": false,
+    "given": null,
+    "nextDue": "2027-02-07",
+    "source": "sheet"
    },
    "medical": [],
+   "birthday": "2025-06-08",
+   "birthdayText": "June 8.2025",
+   "gender": "Female",
    "weights": []
   },
   {
@@ -163,7 +208,10 @@ window.PET_DATA = {
       "cost": null
      }
     ],
-    "undated": false
+    "undated": false,
+    "given": null,
+    "nextDue": "2027-03-07",
+    "source": "sheet"
    },
    "deworm": {
     "events": [
@@ -174,7 +222,10 @@ window.PET_DATA = {
       "cost": null
      }
     ],
-    "undated": false
+    "undated": false,
+    "given": null,
+    "nextDue": "2027-03-07",
+    "source": "sheet"
    },
    "medical": [
     {
@@ -184,10 +235,51 @@ window.PET_DATA = {
      "date": "2026-12-09",
      "dateText": "9-Dec-2026 to 15-Dec-2026",
      "followUp": "2026-12-29",
-     "followUpText": "29-Dec-2026"
+     "followUpText": "29-Dec-2026",
+     "remarksRich": [
+      [
+       "Weight: ",
+       true,
+       false
+      ],
+      [
+       "2.2kg\n",
+       false,
+       false
+      ],
+      [
+       "Medical Treatment: ",
+       true,
+       false
+      ],
+      [
+       "Surgical Procedure with 6-Day Hospitalization and Medication\n",
+       false,
+       false
+      ],
+      [
+       "Medication: ",
+       true,
+       false
+      ],
+      [
+       "Pain Reliever, Antibiotic, Black Armour, Perfomicare, and Thrombocare",
+       false,
+       false
+      ]
+     ]
     }
    ],
-   "weights": []
+   "birthday": "2026-01-23",
+   "birthdayText": "23-Jan-2026",
+   "gender": "Female",
+   "weights": [
+    {
+     "date": "2026-12-09",
+     "kg": 2.2,
+     "text": "Weight: 2.2kg"
+    }
+   ]
   },
   {
    "name": "Peanut",
@@ -200,7 +292,10 @@ window.PET_DATA = {
       "cost": null
      }
     ],
-    "undated": false
+    "undated": false,
+    "given": null,
+    "nextDue": "2027-03-07",
+    "source": "sheet"
    },
    "deworm": {
     "events": [
@@ -211,16 +306,25 @@ window.PET_DATA = {
       "cost": null
      }
     ],
-    "undated": false
+    "undated": false,
+    "given": null,
+    "nextDue": "2027-03-07",
+    "source": "sheet"
    },
    "medical": [],
+   "birthday": "2026-01-23",
+   "birthdayText": "23-Jan-2026",
+   "gender": "Female",
    "weights": []
   },
   {
    "name": "Stormy",
    "rabies": {
     "events": [],
-    "undated": true
+    "undated": true,
+    "given": null,
+    "nextDue": null,
+    "source": "none"
    },
    "deworm": {
     "events": [
@@ -228,7 +332,14 @@ window.PET_DATA = {
       "date": "2026-12-03",
       "dateText": "03-Dec-2026",
       "remarks": "Weight: 300g",
-      "cost": 250.0
+      "cost": 250.0,
+      "remarksRich": [
+       [
+        "Weight: 300g",
+        true,
+        false
+       ]
+      ]
      },
      {
       "date": "2026-12-19",
@@ -237,9 +348,15 @@ window.PET_DATA = {
       "cost": null
      }
     ],
-    "undated": false
+    "undated": false,
+    "given": "2026-12-03",
+    "nextDue": "2026-12-19",
+    "source": "sheet"
    },
    "medical": [],
+   "birthday": "2026-10-24",
+   "birthdayText": "24-Oct-2026",
+   "gender": "Female",
    "weights": [
     {
      "date": "2026-12-03",
@@ -252,7 +369,10 @@ window.PET_DATA = {
    "name": "Pepper",
    "rabies": {
     "events": [],
-    "undated": true
+    "undated": true,
+    "given": null,
+    "nextDue": null,
+    "source": "none"
    },
    "deworm": {
     "events": [
@@ -260,7 +380,14 @@ window.PET_DATA = {
       "date": "2026-12-03",
       "dateText": "03-Dec-2026",
       "remarks": "Weight: 300g",
-      "cost": 250.0
+      "cost": 250.0,
+      "remarksRich": [
+       [
+        "Weight: 300g",
+        true,
+        false
+       ]
+      ]
      },
      {
       "date": "2026-12-19",
@@ -269,9 +396,15 @@ window.PET_DATA = {
       "cost": null
      }
     ],
-    "undated": false
+    "undated": false,
+    "given": "2026-12-03",
+    "nextDue": "2026-12-19",
+    "source": "sheet"
    },
    "medical": [],
+   "birthday": "2026-10-24",
+   "birthdayText": "24-Oct-2026",
+   "gender": "Female",
    "weights": [
     {
      "date": "2026-12-03",
@@ -284,7 +417,10 @@ window.PET_DATA = {
    "name": "Waffle",
    "rabies": {
     "events": [],
-    "undated": true
+    "undated": true,
+    "given": null,
+    "nextDue": null,
+    "source": "none"
    },
    "deworm": {
     "events": [
@@ -292,7 +428,14 @@ window.PET_DATA = {
       "date": "2026-12-03",
       "dateText": "03-Dec-2026",
       "remarks": "Weight: 500g",
-      "cost": 250.0
+      "cost": 250.0,
+      "remarksRich": [
+       [
+        "Weight: 500g",
+        true,
+        false
+       ]
+      ]
      },
      {
       "date": "2026-12-19",
@@ -301,9 +444,15 @@ window.PET_DATA = {
       "cost": null
      }
     ],
-    "undated": false
+    "undated": false,
+    "given": "2026-12-03",
+    "nextDue": "2026-12-19",
+    "source": "sheet"
    },
    "medical": [],
+   "birthday": "2026-10-24",
+   "birthdayText": "24-Oct-2026",
+   "gender": "Male",
    "weights": [
     {
      "date": "2026-12-03",
@@ -316,7 +465,10 @@ window.PET_DATA = {
    "name": "Callie",
    "rabies": {
     "events": [],
-    "undated": true
+    "undated": true,
+    "given": null,
+    "nextDue": null,
+    "source": "none"
    },
    "deworm": {
     "events": [
@@ -324,7 +476,14 @@ window.PET_DATA = {
       "date": "2026-12-03",
       "dateText": "03-Dec-2026",
       "remarks": "Weight: 400g",
-      "cost": 250.0
+      "cost": 250.0,
+      "remarksRich": [
+       [
+        "Weight: 400g",
+        true,
+        false
+       ]
+      ]
      },
      {
       "date": "2026-12-19",
@@ -333,9 +492,15 @@ window.PET_DATA = {
       "cost": null
      }
     ],
-    "undated": false
+    "undated": false,
+    "given": "2026-12-03",
+    "nextDue": "2026-12-19",
+    "source": "sheet"
    },
    "medical": [],
+   "birthday": "2026-10-24",
+   "birthdayText": "24-Oct-2026",
+   "gender": "Female",
    "weights": [
     {
      "date": "2026-12-03",
@@ -348,7 +513,10 @@ window.PET_DATA = {
    "name": "Nuggets",
    "rabies": {
     "events": [],
-    "undated": true
+    "undated": true,
+    "given": null,
+    "nextDue": null,
+    "source": "none"
    },
    "deworm": {
     "events": [
@@ -356,7 +524,14 @@ window.PET_DATA = {
       "date": "2026-12-03",
       "dateText": "03-Dec-2026",
       "remarks": "Weight: 500g",
-      "cost": 250.0
+      "cost": 250.0,
+      "remarksRich": [
+       [
+        "Weight: 500g",
+        true,
+        false
+       ]
+      ]
      },
      {
       "date": "2026-12-19",
@@ -365,9 +540,15 @@ window.PET_DATA = {
       "cost": null
      }
     ],
-    "undated": false
+    "undated": false,
+    "given": "2026-12-03",
+    "nextDue": "2026-12-19",
+    "source": "sheet"
    },
    "medical": [],
+   "birthday": "2026-10-24",
+   "birthdayText": "24-Oct-2026",
+   "gender": "Male",
    "weights": [
     {
      "date": "2026-12-03",
@@ -380,7 +561,10 @@ window.PET_DATA = {
    "name": "Gilbert",
    "rabies": {
     "events": [],
-    "undated": true
+    "undated": true,
+    "given": null,
+    "nextDue": null,
+    "source": "none"
    },
    "deworm": {
     "events": [
@@ -388,7 +572,14 @@ window.PET_DATA = {
       "date": "2026-12-03",
       "dateText": "03-Dec-2026",
       "remarks": "Weight: 400g",
-      "cost": 250.0
+      "cost": 250.0,
+      "remarksRich": [
+       [
+        "Weight: 400g",
+        true,
+        false
+       ]
+      ]
      },
      {
       "date": "2026-12-19",
@@ -397,9 +588,15 @@ window.PET_DATA = {
       "cost": null
      }
     ],
-    "undated": false
+    "undated": false,
+    "given": "2026-12-03",
+    "nextDue": "2026-12-19",
+    "source": "sheet"
    },
    "medical": [],
+   "birthday": "2026-10-24",
+   "birthdayText": "24-Oct-2026",
+   "gender": "Male",
    "weights": [
     {
      "date": "2026-12-03",
@@ -412,7 +609,10 @@ window.PET_DATA = {
    "name": "Otlum",
    "rabies": {
     "events": [],
-    "undated": true
+    "undated": true,
+    "given": null,
+    "nextDue": null,
+    "source": "none"
    },
    "deworm": {
     "events": [
@@ -420,7 +620,14 @@ window.PET_DATA = {
       "date": "2026-12-03",
       "dateText": "03-Dec-2026",
       "remarks": "Weight: 400g",
-      "cost": 250.0
+      "cost": 250.0,
+      "remarksRich": [
+       [
+        "Weight: 400g",
+        true,
+        false
+       ]
+      ]
      },
      {
       "date": "2026-12-19",
@@ -429,9 +636,15 @@ window.PET_DATA = {
       "cost": null
      }
     ],
-    "undated": false
+    "undated": false,
+    "given": "2026-12-03",
+    "nextDue": "2026-12-19",
+    "source": "sheet"
    },
    "medical": [],
+   "birthday": "2026-10-24",
+   "birthdayText": "24-Oct-2026",
+   "gender": "Male",
    "weights": [
     {
      "date": "2026-12-03",
@@ -444,7 +657,10 @@ window.PET_DATA = {
    "name": "Toffee",
    "rabies": {
     "events": [],
-    "undated": true
+    "undated": true,
+    "given": null,
+    "nextDue": null,
+    "source": "none"
    },
    "deworm": {
     "events": [
@@ -452,7 +668,14 @@ window.PET_DATA = {
       "date": "2026-12-03",
       "dateText": "03-Dec-2026",
       "remarks": "Weight: 500g",
-      "cost": 250.0
+      "cost": 250.0,
+      "remarksRich": [
+       [
+        "Weight: 500g",
+        true,
+        false
+       ]
+      ]
      },
      {
       "date": "2026-12-19",
@@ -461,9 +684,15 @@ window.PET_DATA = {
       "cost": null
      }
     ],
-    "undated": false
+    "undated": false,
+    "given": "2026-12-03",
+    "nextDue": "2026-12-19",
+    "source": "sheet"
    },
    "medical": [],
+   "birthday": "2026-10-24",
+   "birthdayText": "24-Oct-2026",
+   "gender": "Male",
    "weights": [
     {
      "date": "2026-12-03",

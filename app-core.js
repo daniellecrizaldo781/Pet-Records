@@ -69,6 +69,21 @@ function money0(n) {
   var v = Number(n || 0);
   return '\u20B1' + v.toLocaleString('en-PH', { maximumFractionDigits: 0 });
 }
+/* ---- formatted cell text (bold/italic runs from the sheet) ---- */
+function richHtml(runs, fallback) {
+  if (!runs || !runs.length) return esc(fallback || '').replace(/\n/g, '<br>');
+  var out = '';
+  runs.forEach(function (r) {
+    var t = String(r[0] === null || r[0] === undefined ? '' : r[0]);
+    var html = esc(t).replace(/\n/g, '<br>');
+    if (!html) return;
+    if (r[1]) html = '<b>' + html + '</b>';
+    if (r[2]) html = '<i>' + html + '</i>';
+    out += html;
+  });
+  return out;
+}
+
 function esc(s) {
   return String(s === null || s === undefined ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -81,28 +96,62 @@ function esc(s) {
    renewal is 12 months later. One rule, correct either way.            */
 
 function vacInfo(pet, kind) {
-  var evs = (pet && pet[kind] && pet[kind].events) || [];
+  var blk = (pet && pet[kind]) || {};
+  var evs = blk.events || [];
   var months = intervalMonths(kind);
+  var given = blk.given || null;
+  var due = blk.nextDue || null;
+  var source = blk.source || 'none';
   var dated = evs.filter(function (e) { return e.date; })
                  .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
-  if (!dated.length) {
-    return { status: 'nodate', due: null, days: null, events: evs, last: null,
-             rolled: false, months: months, stale: false };
+  var last = dated.length ? dated[dated.length - 1] : null;
+  var noted = dated.filter(function (e) { return e.remarks; });
+  var lastNote = noted.length ? noted[noted.length - 1] : null;
+  var d = due ? daysUntil(due) : null;
+  var status = 'nodate';
+  if (due) {
+    if (d < 0) status = 'overdue';
+    else if (d <= 30) status = 'soon';
+    else if (d <= 90) status = 'upcoming';
+    else status = 'ok';
   }
-  var last = dated[dated.length - 1];
-  var due = last.date;
-  var d = daysUntil(due);
-  var rolled = false;
-  if (d < 0) { due = addMonths(last.date, months); d = daysUntil(due); rolled = true; }
-  var status;
-  if (d < 0) status = 'overdue';
-  else if (d <= 30) status = 'soon';
-  else if (d <= 90) status = 'upcoming';
-  else status = 'ok';
   /* the newest date on the sheet is over a year old -> probably never updated */
-  var stale = daysUntil(last.date) < -395;
-  return { status: status, due: due, days: d, events: evs, last: last, rolled: rolled,
-           months: months, stale: stale };
+  var stale = last ? daysUntil(last.date) < -395 : false;
+  return { status: status, due: due, days: d, given: given, source: source,
+           events: evs, last: last, lastNote: lastNote, months: months, stale: stale };
+}
+
+/* ---------------- age / sex from the Birthday + Gender columns ---------------- */
+function ageText(iso) {
+  var b = parseISO(iso);
+  if (!b) return '';
+  var t = parseISO(isoToday());
+  var months = (t.getFullYear() - b.getFullYear()) * 12 + (t.getMonth() - b.getMonth());
+  if (t.getDate() < b.getDate()) months--;
+  if (months < 0) return 'not born yet';
+  if (months === 0) return 'newborn';
+  if (months < 24) return months + ' mo';
+  var y = Math.floor(months / 12), m = months % 12;
+  return y + ' yr' + (m ? ' ' + m + ' mo' : '');
+}
+
+function sexIcon(g) {
+  var s = String(g || '').trim().toLowerCase();
+  if (!s) return '';
+  if (s.charAt(0) === 'm') return '\u2642';
+  if (s.charAt(0) === 'f') return '\u2640';
+  return '';
+}
+
+function petMetaLine(p) {
+  var bits = [];
+  var sx = sexIcon(p.gender);
+  if (sx) bits.push(sx + ' ' + esc(p.gender));
+  else if (p.gender) bits.push(esc(p.gender));
+  var age = ageText(p.birthday);
+  if (age) bits.push(age);
+  if (p.birthdayText || p.birthday) bits.push('born ' + (p.birthday ? fmtDate(p.birthday) : esc(p.birthdayText)));
+  return bits.join(' \u00b7 ');
 }
 
 var STATUS_META = {
@@ -186,7 +235,7 @@ function allExpenses() {
         var amt = Number(e.cost);
         if (!isFinite(amt) || amt === 0) return;
         out.push({
-          pet: p.name, cat: t.label,
+          pet: p.name, cat: (t.key === 'rabies' ? 'Vaccine' : 'Deworm'),
           desc: e.remarks || t.label,
           date: e.date || '', dateText: e.dateText || '—', amount: amt
         });
@@ -418,8 +467,8 @@ function printDocHtml(pet) {
   var med = (pet.medical || []).length
     ? pet.medical.map(function (m) {
         return '<tr><td>' + esc(m.dateText || (m.date ? fmtDate(m.date) : '\u2014')) + '</td>' +
-          '<td>' + esc(m.condition || '\u2014') + '</td>' +
-          '<td>' + esc(m.remarks || '\u2014') + '</td>' +
+          '<td>' + richHtml(m.conditionRich, m.condition || '\u2014') + '</td>' +
+          '<td>' + richHtml(m.remarksRich, m.remarks || '\u2014') + '</td>' +
           '<td>' + (m.followUp ? fmtDate(m.followUp) : '\u2014') + '</td>' +
           '<td>' + (m.cost ? money(m.cost) : '\u2014') + '</td></tr>';
       }).join('')
@@ -431,7 +480,8 @@ function printDocHtml(pet) {
 
   return '<div class="pdoc-head">' +
       '<div><h1>' + esc(pet.name) + '</h1>' +
-      '<p class="pdoc-sub">Pet records summary \u00b7 printed ' + fmtDate(isoToday()) + '</p></div>' +
+      '<p class="pdoc-sub">Pet records summary \u00b7 printed ' + fmtDate(isoToday()) + '</p>' +
+      (petMetaLine(pet) ? '<p class="pdoc-sub">' + petMetaLine(pet) + '</p>' : '') + '</div>' +
       (w ? '<div class="pdoc-wt"><span>Latest weight</span><b>' + fmtKg(w.last.kg) + '</b>' +
         '<i>' + fmtDate(w.last.date) + '</i></div>' : '') +
     '</div>' +
