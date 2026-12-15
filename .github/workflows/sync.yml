@@ -1,0 +1,52 @@
+name: Sync vet record sheet
+
+on:
+  schedule:
+    - cron: "0 * * * *"   # hourly
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - sync_sheets.py
+      - .github/workflows/sync.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-vet
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install deps
+        run: pip install --quiet openpyxl
+
+      - name: Build data.js from the sheet
+        run: python sync_sheets.py
+
+      - name: Bump the data.js cache-buster
+        run: |
+          STAMP=$(date -u +%Y%m%d%H%M)
+          sed -i -E "s#data\.js\?v=[0-9A-Za-z._-]+#data.js?v=${STAMP}#" index.html
+          grep -o 'data.js?v=[0-9A-Za-z._-]*' index.html
+
+      - name: Commit when something changed
+        run: |
+          git config user.name  "pet-records-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data.js index.html
+          if git diff --quiet --cached; then
+            echo "No change in the sheet - nothing to commit."
+          else
+            git commit -m "chore: sync vet sheet $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push
+          fi

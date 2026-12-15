@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#E8578E">
+<meta name="description" content="Pet records: vaccine renewals, medical history and vet expenses in one glance.">
+<title>Pet Records — Vaccines, Medical & Expenses</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.92em' font-size='86'>&#128062;</text></svg>">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="#fff" aria-hidden="true">
+        <ellipse cx="7" cy="8" rx="2.1" ry="2.7"/><ellipse cx="12" cy="6.4" rx="2.1" ry="2.8"/>
+        <ellipse cx="17" cy="8" rx="2.1" ry="2.7"/><ellipse cx="19.6" cy="12.6" rx="1.9" ry="2.3"/>
+        <path d="M12 11.4c3.1 0 5.6 2.2 5.6 4.6 0 2-1.7 3.2-3.6 3.2-.8 0-1.4-.3-2-.3s-1.2.3-2 .3c-1.9 0-3.6-1.2-3.6-3.2 0-2.4 2.5-4.6 5.6-4.6z"/>
+      </svg>
+    </span>
+    <div>
+      <h1>Pet Records</h1>
+      <p>Vaccine renewals · Medical history · Vet expenses</p>
+    </div>
+  </div>
+  <nav class="tnav" id="tnav">
+    <button class="nav-btn active" data-page="overview" type="button">Overview</button>
+    <button class="nav-btn" data-page="vaccines" type="button">Vaccines</button>
+    <button class="nav-btn" data-page="medical" type="button">Medical</button>
+    <button class="nav-btn" data-page="expenses" type="button">Vet Expenses</button>
+  </nav>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ OVERVIEW ============ -->
+  <section class="page" id="pageOverview">
+    <div class="astrip" id="astrip"></div>
+    <div id="alertbox"></div>
+
+    <div class="row-between">
+      <h2>My Pets</h2>
+      <span class="muted" id="ovCount"></span>
+      <span class="stamp" id="ovStamp"></span>
+      <label style="margin-left:auto;display:flex;align-items:center;gap:6px;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:5px 10px">
+        <span aria-hidden="true">🔎</span>
+        <input type="search" id="search" placeholder="Search pet…" autocomplete="off"
+               style="border:0;outline:0;font:inherit;font-size:13px;width:130px;background:transparent;color:var(--ink)">
+      </label>
+    </div>
+    <div class="pgrid" id="ovPets"></div>
+
+    <div class="card" id="ovExpCard" style="margin-top:16px">
+      <div class="cardhead">
+        <h3>Vet Spending</h3>
+        <button class="btn sm" type="button" data-goto="expenses">Open expenses →</button>
+      </div>
+      <div id="ovExp"></div>
+    </div>
+  </section>
+
+  <!-- ============ VACCINES ============ -->
+  <section class="page" id="pageVaccines" hidden>
+    <div class="chips" id="vacChips"></div>
+    <div class="card">
+      <div class="cardhead">
+        <h3>Vaccine &amp; Deworming Schedule</h3>
+        <button class="btn sm" type="button" onclick="downloadICS('all')">📅 Add all due dates to calendar</button>
+      </div>
+      <div class="tscroll" id="vacTable"></div>
+      <div class="legend">“Due” = the date on the sheet while it is still ahead; once a date has passed, the next renewal is 12 months later. Sorted by soonest first.</div>
+    </div>
+  </section>
+
+  <!-- ============ MEDICAL ============ -->
+  <section class="page" id="pageMedical" hidden>
+    <div class="card">
+      <div class="cardhead">
+        <h3>Medical Records</h3>
+        <span class="muted" id="medCount"></span>
+      </div>
+      <div id="medList"></div>
+    </div>
+  </section>
+
+  <!-- ============ EXPENSES ============ -->
+  <section class="page" id="pageExpenses" hidden>
+    <div class="astrip" id="expStats"></div>
+
+    <div class="card">
+      <div class="cardhead">
+        <h3>Spend by Category</h3>
+        <button class="btn sm" type="button" onclick="exportCSV()">⬇ Download CSV</button>
+      </div>
+      <div class="bars" id="expBars"></div>
+    </div>
+
+    <div class="card">
+      <div class="cardhead"><h3>Spend by Pet</h3></div>
+      <div class="tscroll" id="expByPet"></div>
+    </div>
+
+    <div class="card">
+      <div class="cardhead"><h3>All Vet Expense Entries</h3></div>
+      <div class="tscroll" id="expTable"></div>
+      <div class="legend">Every “Cost” cell in the Vet Record tab (vaccines + medical) is counted here. Add a new Date / Remarks / Cost column in the sheet and it appears automatically.</div>
+    </div>
+  </section>
+
+</main>
+
+<div class="lb" id="lb">
+  <div class="lb-card" id="lbCard">
+    <div class="lb-head">
+      <h3 id="lbTitle">Pet</h3>
+      <button class="btn sm" type="button" id="lbClose">✕ Close</button>
+    </div>
+    <div id="lbBody"></div>
+  </div>
+</div>
+
+<script src="data.js?v=202612161200"></script>
+<script src="app-core.js?v=1"></script>
+<script src="app-ui.js?v=1"></script>
+</body>
+</html>

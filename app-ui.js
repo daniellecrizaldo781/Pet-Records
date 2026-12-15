@@ -1,0 +1,408 @@
+/* app-ui.js — rendering, navigation, pet detail lightbox */
+'use strict';
+
+var UI = { page: 'overview', vacFilter: 'all', search: '' };
+
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+function setPage(p) {
+  UI.page = p;
+  var i, s = document.querySelectorAll('.page');
+  for (i = 0; i < s.length; i++) s[i].hidden = (s[i].id !== 'page' + cap(p));
+  var b = document.querySelectorAll('.nav-btn');
+  for (i = 0; i < b.length; i++) b[i].classList.toggle('active', b[i].getAttribute('data-page') === p);
+  render();
+  window.scrollTo(0, 0);
+}
+
+function gotoVacFilter(f) {
+  UI.vacFilter = f;
+  setPage('vaccines');
+}
+
+/* ================= OVERVIEW ================= */
+function renderStats() {
+  var c = countStatus(), box = document.getElementById('astrip');
+  var cards = [
+    { k: 'bad', n: c.overdue, l: 'Overdue renewals', f: 'overdue' },
+    { k: 'warn', n: c.soon, l: 'Due in 30 days', f: 'soon' },
+    { k: 'lav', n: c.upcoming, l: 'Coming up (90 days)', f: 'upcoming' },
+    { k: 'ok', n: c.nodate, l: 'No date yet', f: 'nodate' }
+  ];
+  var h = '';
+  cards.forEach(function (x) {
+    h += '<button class="astat ' + x.k + (UI.vacFilter === x.f ? ' on' : '') + '" type="button" ' +
+         'data-vac="' + x.f + '"><span class="n">' + x.n + '</span>' +
+         '<span class="l">' + x.l + '</span></button>';
+  });
+  box.innerHTML = h;
+}
+
+function renderAlerts() {
+  var box = document.getElementById('alertbox');
+  var items = alertItems();
+
+  if (!items.length) {
+    box.innerHTML =
+      '<div class="alertbox none"><div class="ab-head"><h4>✅ No vaccine renewal is due right now</h4></div>' +
+      '<div class="arow sp">Nothing overdue and nothing due in the next 30 days.</div></div>';
+    return;
+  }
+
+  var h = '<div class="alertbox"><div class="ab-head"><h4>⚠️ Renewals that need you</h4>' +
+    '<button class="btn sm primary" type="button" data-ics="alerts">📅 Add these to my calendar</button></div>';
+
+  items.slice(0, 10).forEach(function (a) {
+    h += '<div class="arow"><b>' + esc(a.pet) + '</b>' +
+      '<span class="sp">' + esc(a.label) + '</span>' +
+      statusTag({ status: a.status, days: a.days }) +
+      '<span class="sp">' + fmtDate(a.due) + ' · ' + relDays(a.days) + '</span></div>';
+  });
+  if (items.length > 10) {
+    h += '<div class="arow sp">and ' + (items.length - 10) + ' more — ' +
+      '<a href="#" data-goto="vaccines">see all</a></div>';
+  }
+  h += '<div class="arow sp" style="border-top:1px dashed var(--line)">' +
+    'Tapping the calendar button puts the 7-days-before + day-of reminders in your phone.</div></div>';
+  box.innerHTML = h;
+}
+
+function renderPets() {
+  var grid = document.getElementById('ovPets');
+  var q = UI.search.trim().toLowerCase();
+  var list = PETS.filter(function (p) { return !q || p.name.toLowerCase().indexOf(q) >= 0; });
+  document.getElementById('ovCount').textContent = PETS.length + ' pets · ' + list.length + ' shown';
+  document.getElementById('ovStamp').textContent = GENERATED ? 'sheet synced ' + GENERATED : '';
+
+  if (!list.length) {
+    grid.innerHTML = '<div class="empty">No pet matches “' + esc(UI.search) + '”.</div>';
+    return;
+  }
+  var exp = {};
+  allExpenses().forEach(function (x) { exp[x.pet] = (exp[x.pet] || 0) + x.amount; });
+
+  var h = '';
+  list.forEach(function (p) {
+    var r = vacInfo(p, 'rabies'), d = vacInfo(p, 'deworm');
+    h += '<button class="petcard" type="button" data-pet="' + esc(p.name) + '">' +
+      '<span class="cname"><span class="avatar">' + esc(p.name.slice(0, 1).toUpperCase()) + '</span>' +
+      '<h3>' + esc(p.name) + '</h3></span>' +
+      '<span class="cl"><span class="k">Rabies</span>' +
+        (r.due ? fmtDate(r.due) : '—') + statusTag(r) + '</span>' +
+      '<span class="cl"><span class="k">Deworm</span>' +
+        (d.due ? fmtDate(d.due) : '—') + statusTag(d) + '</span>' +
+      '<span class="cfoot"><span>🩺 ' + (p.medical || []).length + ' medical</span>' +
+        '<span>💸 ' + money0(exp[p.name] || 0) + '</span></span>' +
+      '</button>';
+  });
+  grid.innerHTML = h;
+}
+
+function renderOverviewExp() {
+  var t = expTotals(), box = document.getElementById('ovExp');
+  if (!t.list.length) {
+    box.innerHTML = '<div class="muted">No cost has been entered in the sheet yet — ' +
+      'fill a “Cost” cell in the Vet Record tab and it shows up here.</div>';
+    return;
+  }
+  var max = t.byCat.length ? t.byCat[0].v : 1;
+  var h = '<div class="bars">' + t.byCat.map(function (c) {
+    return '<div class="bar-row"><span>' + esc(c.k) + '</span>' +
+      '<span class="bar-track"><span class="bar-fill" style="width:' +
+      Math.max(4, Math.round(c.v / max * 100)) + '%"></span></span>' +
+      '<span class="bar-val">' + money0(c.v) + '</span></div>';
+  }).join('') + '</div>' +
+    '<div class="legend">Total vet spend ' + money(t.total) + ' · this year ' + money0(t.thisYear) +
+    ' · ' + t.list.length + ' entries</div>';
+  box.innerHTML = h;
+}
+
+/* ================= VACCINES ================= */
+function renderVacChips() {
+  var c = countStatus(), rows = allVacRows().length;
+  var chips = [
+    { f: 'all', l: 'All', n: rows },
+    { f: 'overdue', l: 'Overdue', n: c.overdue },
+    { f: 'soon', l: 'Due 30d', n: c.soon },
+    { f: 'upcoming', l: 'Coming 90d', n: c.upcoming },
+    { f: 'ok', l: 'Scheduled', n: c.ok },
+    { f: 'nodate', l: 'No date', n: c.nodate }
+  ];
+  document.getElementById('vacChips').innerHTML = chips.map(function (x) {
+    return '<button class="chip' + (UI.vacFilter === x.f ? ' active' : '') + '" type="button" ' +
+      'data-vac="' + x.f + '">' + x.l + ' <span class="c">' + x.n + '</span></button>';
+  }).join('');
+}
+
+function renderVacTable() {
+  var rows = allVacRows();
+  if (UI.vacFilter !== 'all') rows = rows.filter(function (r) { return r.info.status === UI.vacFilter; });
+  rows = sortByDue(rows);
+  var el = document.getElementById('vacTable');
+
+  if (!rows.length) { el.innerHTML = '<div class="muted">Nothing in this filter.</div>'; return; }
+
+  var h = '<table><thead><tr><th>Pet</th><th>Vaccine</th><th>Due / renewal</th><th>Status</th>' +
+    '<th>On the sheet</th><th>Remarks</th><th class="n">Cost</th></tr></thead><tbody>';
+  rows.forEach(function (r) {
+    var i = r.info;
+    h += '<tr><td class="nowrap"><b>' + esc(r.pet) + '</b></td>' +
+      '<td class="nowrap">' + esc(r.label) + '</td>' +
+      '<td class="nowrap">' + (i.due ? fmtDate(i.due) : '—') +
+        (i.days !== null ? ' <span class="muted">(' + relDays(i.days) + ')</span>' : '') + '</td>' +
+      '<td>' + statusTag(i) + '</td>' +
+      '<td class="nowrap muted">' + esc(i.last ? (i.last.dateText || fmtDate(i.last.date)) : '—') + '</td>' +
+      '<td class="muted">' + esc(i.last && i.last.remarks ? i.last.remarks : '—') + '</td>' +
+      '<td class="n">' + (i.last && i.last.cost ? money(i.last.cost) : '—') + '</td></tr>';
+  });
+  h += '</tbody></table>';
+  el.innerHTML = h;
+}
+
+/* ================= MEDICAL ================= */
+function renderMedical() {
+  var el = document.getElementById('medList');
+  var recs = [];
+  PETS.forEach(function (p) {
+    (p.medical || []).forEach(function (m) { recs.push({ pet: p.name, m: m }); });
+  });
+  document.getElementById('medCount').textContent = recs.length + ' record' + (recs.length === 1 ? '' : 's');
+
+  if (!recs.length) {
+    el.innerHTML = '<div class="muted">No medical record in the sheet yet. ' +
+      'Fill the MEDICAL RECORDS block (Condition / Remarks / Cost / Date / Follow Up) and it appears here.</div>';
+    return;
+  }
+  recs.sort(function (a, b) { return String(b.m.date || '').localeCompare(String(a.m.date || '')); });
+
+  var h = '';
+  recs.forEach(function (x) {
+    var m = x.m, d = m.followUp ? daysUntil(m.followUp) : null;
+    var hot = d !== null && d <= 7;
+    h += '<div class="mrec' + (hot ? ' hot' : '') + '">' +
+      '<div class="m-top"><span class="pet">' + esc(x.pet) + '</span><b>' + esc(m.condition || 'Medical record') + '</b>' +
+      (m.followUp ? statusTag({ status: d < 0 ? 'overdue' : (d <= 30 ? 'soon' : 'ok'), days: d }) : '') + '</div>' +
+      (m.remarks ? '<p>' + esc(m.remarks) + '</p>' : '') +
+      '<div class="m-meta">' +
+        '<span>🗓 ' + esc(m.dateText || (m.date ? fmtDate(m.date) : '—')) + '</span>' +
+        (m.followUp ? '<span>🔁 Follow-up ' + fmtDate(m.followUp) + ' · ' + relDays(d) + '</span>' : '') +
+        (m.cost ? '<span>💸 ' + money(m.cost) + '</span>' : '') +
+      '</div>';
+    if (LEDGER && LEDGER.pet && LEDGER.pet.toLowerCase() === x.pet.toLowerCase()) {
+      h += ledgerHtml(x.pet);
+    }
+    h += '</div>';
+  });
+  el.innerHTML = h;
+}
+
+function ledgerHtml(pet) {
+  var L = LEDGER;
+  var h = '<details class="ledger"><summary>💳 ' + esc(pet) + ' payment ledger (' +
+    (L.totalPaid ? money0(L.totalPaid) + ' paid' : 'from the ' + esc(L.pet) + ' Vet tab') + ')</summary>' +
+    '<div class="tscroll" style="margin-top:8px"><table><thead><tr><th>Remarks</th><th>Date</th>' +
+    '<th class="n">Charge</th><th class="n">Paid</th><th class="n">Balance</th><th>Paid on</th></tr></thead><tbody>';
+  L.rows.forEach(function (r) {
+    h += '<tr><td>' + esc(r.remarks) + '</td><td class="nowrap">' + esc(r.dateText || '—') + '</td>' +
+      '<td class="n">' + (r.balance !== null ? money0(r.balance) : '—') + '</td>' +
+      '<td class="n">' + (r.paid ? money0(r.paid) : '—') + '</td>' +
+      '<td class="n">' + (r.remaining !== null ? money0(r.remaining) : '—') + '</td>' +
+      '<td class="nowrap">' + (r.paidOn ? fmtDate(r.paidOn) : '—') + '</td></tr>';
+  });
+  if (L.totalPaid) {
+    h += '<tr class="totalrow"><td colspan="3">Total amount paid</td><td class="n">' +
+      money0(L.totalPaid) + '</td><td colspan="2"></td></tr>';
+  }
+  return h + '</tbody></table></div></details>';
+}
+
+/* ================= EXPENSES ================= */
+function renderExpenses() {
+  var t = expTotals();
+  var stats = [
+    { k: 'lav', n: money0(t.total), l: 'Total vet spend' },
+    { k: 'ok', n: money0(t.thisYear), l: 'This year (' + isoToday().slice(0, 4) + ')' },
+    { k: 'warn', n: money0(t.thisMonth), l: 'This month' },
+    { k: 'bad', n: money0(t.avgPerPet), l: 'Avg per pet' }
+  ];
+  document.getElementById('expStats').innerHTML = stats.map(function (s) {
+    return '<div class="astat ' + s.k + '" style="cursor:default"><span class="n">' + s.n +
+      '</span><span class="l">' + s.l + '</span></div>';
+  }).join('');
+
+  var barsEl = document.getElementById('expBars');
+  if (!t.byCat.length) {
+    barsEl.innerHTML = '<div class="muted">No costs in the sheet yet.</div>';
+  } else {
+    var max = t.byCat[0].v;
+    barsEl.innerHTML = t.byCat.map(function (c) {
+      return '<div class="bar-row"><span>' + esc(c.k) + '</span>' +
+        '<span class="bar-track"><span class="bar-fill" style="width:' +
+        Math.max(4, Math.round(c.v / max * 100)) + '%"></span></span>' +
+        '<span class="bar-val">' + money0(c.v) + '</span></div>';
+    }).join('');
+  }
+
+  var petEl = document.getElementById('expByPet');
+  if (!t.byPet.length) {
+    petEl.innerHTML = '<div class="muted">Nothing yet.</div>';
+  } else {
+    var ph = '<table><thead><tr><th>Pet</th><th class="n">Entries</th><th class="n">Total</th></tr></thead><tbody>';
+    var cnt = {};
+    t.list.forEach(function (x) { cnt[x.pet] = (cnt[x.pet] || 0) + 1; });
+    t.byPet.forEach(function (r) {
+      ph += '<tr><td class="nowrap"><b>' + esc(r.k) + '</b></td><td class="n">' + (cnt[r.k] || 0) +
+        '</td><td class="n">' + money(r.v) + '</td></tr>';
+    });
+    ph += '<tr class="totalrow"><td>Total</td><td class="n">' + t.list.length +
+      '</td><td class="n">' + money(t.total) + '</td></tr></tbody></table>';
+    petEl.innerHTML = ph;
+  }
+
+  var tblEl = document.getElementById('expTable');
+  if (!t.list.length) {
+    tblEl.innerHTML = '<div class="muted">No expense entries yet.</div>';
+    return;
+  }
+  var h = '<table><thead><tr><th>Date</th><th>Pet</th><th>Category</th><th>Description</th>' +
+    '<th class="n">Amount</th></tr></thead><tbody>';
+  t.list.forEach(function (x) {
+    h += '<tr><td class="nowrap">' + esc(x.date ? fmtDate(x.date) : x.dateText) + '</td>' +
+      '<td class="nowrap"><b>' + esc(x.pet) + '</b></td>' +
+      '<td class="nowrap"><span class="tag lav">' + esc(x.cat) + '</span></td>' +
+      '<td class="muted">' + esc(x.desc) + '</td>' +
+      '<td class="n">' + money(x.amount) + '</td></tr>';
+  });
+  h += '<tr class="totalrow"><td colspan="4">Total (' + t.list.length + ' entries)</td>' +
+    '<td class="n">' + money(t.total) + '</td></tr></tbody></table>';
+  tblEl.innerHTML = h;
+}
+
+/* ================= PET DETAIL (lightbox) ================= */
+function openPet(name) {
+  var p = null;
+  PETS.forEach(function (x) { if (x.name === name) p = x; });
+  if (!p) return;
+  var lb = document.getElementById('lb');
+  document.getElementById('lbTitle').textContent = p.name;
+
+  var h = '';
+  h += '<div class="astrip" style="grid-template-columns:repeat(2,minmax(0,1fr))">' +
+    vacBlockHtml(p, 'rabies', 'Anti-Rabies') + vacBlockHtml(p, 'deworm', 'Deworm') + '</div>';
+
+  VAC_TYPES.forEach(function (t) {
+    var evs = (p[t.key] && p[t.key].events) || [];
+    h += '<div class="card"><div class="cardhead"><h3>' + esc(t.label) + ' shots on record</h3></div>';
+    if (!evs.length) {
+      h += '<div class="muted">No entry yet in the sheet (row shows “TBA”).</div>';
+    } else {
+      h += '<div class="tscroll"><table><thead><tr><th>Date</th><th>Remarks</th><th class="n">Cost</th>' +
+        '</tr></thead><tbody>';
+      evs.forEach(function (e) {
+        h += '<tr><td class="nowrap">' + esc(e.dateText || fmtDate(e.date)) + '</td>' +
+          '<td class="muted">' + esc(e.remarks || '—') + '</td>' +
+          '<td class="n">' + (e.cost ? money(e.cost) : '—') + '</td></tr>';
+      });
+      h += '</tbody></table></div>';
+    }
+    h += '</div>';
+  });
+
+  h += '<div class="card"><div class="cardhead"><h3>Medical history</h3></div>';
+  if (!(p.medical || []).length) {
+    h += '<div class="muted">No medical record for ' + esc(p.name) + ' yet.</div>';
+  } else {
+    p.medical.forEach(function (m) {
+      var d = m.followUp ? daysUntil(m.followUp) : null;
+      h += '<div class="mrec"><div class="m-top"><b>' + esc(m.condition || 'Medical record') + '</b>' +
+        (m.followUp ? statusTag({ status: d < 0 ? 'overdue' : (d <= 30 ? 'soon' : 'ok'), days: d }) : '') + '</div>' +
+        (m.remarks ? '<p>' + esc(m.remarks) + '</p>' : '') +
+        '<div class="m-meta"><span>🗓 ' + esc(m.dateText || '—') + '</span>' +
+        (m.followUp ? '<span>🔁 ' + fmtDate(m.followUp) + '</span>' : '') +
+        (m.cost ? '<span>💸 ' + money(m.cost) + '</span>' : '') + '</div></div>';
+    });
+    if (LEDGER && LEDGER.pet && LEDGER.pet.toLowerCase() === p.name.toLowerCase()) {
+      h += ledgerHtml(p.name);
+    }
+  }
+  h += '</div>';
+
+  var mine = allExpenses().filter(function (x) { return x.pet === p.name; });
+  var tot = mine.reduce(function (s, x) { return s + x.amount; }, 0);
+  h += '<div class="card"><div class="cardhead"><h3>Vet spending</h3>' +
+    '<span class="muted">' + mine.length + ' entries · ' + money(tot) + '</span></div>';
+  if (!mine.length) h += '<div class="muted">No cost recorded for ' + esc(p.name) + '.</div>';
+  else {
+    h += '<div class="tscroll"><table><thead><tr><th>Date</th><th>Category</th><th>Description</th>' +
+      '<th class="n">Amount</th></tr></thead><tbody>';
+    mine.forEach(function (x) {
+      h += '<tr><td class="nowrap">' + esc(x.date ? fmtDate(x.date) : x.dateText) + '</td>' +
+        '<td class="nowrap">' + esc(x.cat) + '</td><td class="muted">' + esc(x.desc) + '</td>' +
+        '<td class="n">' + money(x.amount) + '</td></tr>';
+    });
+    h += '<tr class="totalrow"><td colspan="3">Total</td><td class="n">' + money(tot) + '</td></tr>' +
+      '</tbody></table></div>';
+  }
+  h += '</div>';
+
+  document.getElementById('lbBody').innerHTML = h;
+  lb.classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+
+function vacBlockHtml(p, kind, label) {
+  var i = vacInfo(p, kind);
+  return '<div class="astat" style="cursor:default;border-top-color:' +
+    (i.status === 'overdue' ? 'var(--bad)' : i.status === 'soon' ? 'var(--warn)' : 'var(--rose)') + '">' +
+    '<span class="n" style="font-size:16px">' + esc(label) + '</span>' +
+    '<span class="l" style="text-transform:none;letter-spacing:0">' +
+    (i.due ? fmtDate(i.due) + ' · ' + relDays(i.days) : 'no date set') + '</span>' +
+    '<span style="margin-top:4px">' + statusTag(i) + '</span></div>';
+}
+
+function closeLb() {
+  document.getElementById('lb').classList.remove('show');
+  document.body.style.overflow = '';
+}
+
+/* ================= render + events ================= */
+function render() {
+  renderStats();
+  renderAlerts();
+  renderPets();
+  renderOverviewExp();
+  renderVacChips();
+  renderVacTable();
+  renderMedical();
+  renderExpenses();
+}
+
+document.addEventListener('click', function (e) {
+  var t = e.target;
+  var nav = t.closest ? t.closest('[data-page]') : null;
+  if (nav && nav.classList.contains('nav-btn')) { setPage(nav.getAttribute('data-page')); return; }
+
+  var vac = t.closest ? t.closest('[data-vac]') : null;
+  if (vac) { gotoVacFilter(vac.getAttribute('data-vac')); return; }
+
+  var pet = t.closest ? t.closest('[data-pet]') : null;
+  if (pet) { openPet(pet.getAttribute('data-pet')); return; }
+
+  var got = t.closest ? t.closest('[data-goto]') : null;
+  if (got) { e.preventDefault(); setPage(got.getAttribute('data-goto')); return; }
+
+  var ics = t.closest ? t.closest('[data-ics]') : null;
+  if (ics) { downloadICS(ics.getAttribute('data-ics')); return; }
+
+  if (t.id === 'lbClose' || t.id === 'lb') { closeLb(); }
+});
+
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') closeLb();
+});
+
+(function boot() {
+  var s = document.getElementById('search');
+  if (s) s.addEventListener('input', function () { UI.search = this.value; renderPets(); });
+  render();
+})();
