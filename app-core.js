@@ -266,6 +266,106 @@ function sumBy(list, keyFn) {
   return order.map(function (k) { return { k: k, v: m[k] }; });
 }
 
+/* ---------------- "Other Pet Expenses" (food, litter, NexGard, ...) ------------- */
+function otherCats() {
+  var raw = (window.PET_DATA && window.PET_DATA.otherExpenses) || { categories: [] };
+  return raw.categories || [];
+}
+
+function payKind(pay) {
+  var s = String(pay || '').toLowerCase();
+  if (s.indexOf('savings') >= 0) return 'Savings';
+  if (s.indexOf('spay') >= 0) return 'Spay';
+  if (s.indexOf('cc') >= 0 || s.indexOf('credit') >= 0) return 'CC';
+  return 'Other';
+}
+
+/* the amount of ONE payment for a purchase.
+   Her sheet's "Total Amount Paid/To be Paid" column already holds the per-payment
+   figure (NexGard: 1,743.67 x 3 = 5,231), so trust it; fall back to Cost / Term. */
+function monthlyOf(p) {
+  var per = Number(p.total);
+  if (isFinite(per) && per > 0) return per;
+  var cost = Number(p.cost) || 0;
+  var term = Number(p.term);
+  if (isFinite(term) && term >= 1) return cost / term;
+  return cost;
+}
+
+function daysBetween(a, b) {
+  var x = parseISO(a), y = parseISO(b);
+  if (!x || !y) return null;
+  return Math.round((y - x) / 86400000);
+}
+
+function addDays(iso, n) {
+  var d = parseISO(iso);
+  if (!d) return null;
+  d.setDate(d.getDate() + Math.round(n));
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+}
+
+function otherSummary() {
+  var out = { savings: 0, savingsN: 0, ccMonth: 0, ccN: 0, spayMonth: 0, spayN: 0,
+              spend: 0, months: [], cats: [] };
+  otherCats().forEach(function (c) {
+    var dates = [], spend = 0, pays = [], upcoming = [], seen = {};
+    c.purchases.forEach(function (p) {
+      var k = payKind(p.pay);
+      var cost = Number(p.cost) || 0;
+      if (p.date) dates.push(p.date);
+      pays.push(k);
+      /* an installment plan repeats the same purchase once per payment row
+         (same date + same cost) -> count the money and the monthly amount once */
+      var key = String(p.date || '') + '|' + String(cost);
+      if (!seen[key]) {
+        seen[key] = true;
+        spend += cost;
+        out.spend += cost;
+        if (k === 'Savings') { out.savings += cost; out.savingsN++; }
+        if (k === 'CC') { out.ccMonth += monthlyOf(p); out.ccN++; }
+        if (k === 'Spay') { out.spayMonth += monthlyOf(p); out.spayN++; }
+      }
+      /* every row IS a scheduled payment */
+      if (p.due && (k === 'CC' || k === 'Spay')) {
+        upcoming.push({ due: p.due, kind: k, amount: monthlyOf(p), yearFixed: p.yearFixed });
+      }
+    });
+    dates = dates.filter(function (v, i, a) { return a.indexOf(v) === i; }).sort();
+
+    var gap = null;
+    if (dates.length >= 2) {
+      var totalGap = 0;
+      for (var i = 1; i < dates.length; i++) totalGap += daysBetween(dates[i - 1], dates[i]);
+      gap = totalGap / (dates.length - 1);
+    }
+    var last = dates.length ? dates[dates.length - 1] : null;
+    var daysSince = last ? Math.abs(daysUntil(last)) : null;
+    out.cats.push({
+      name: c.name,
+      last: last,
+      daysSince: daysSince,
+      gap: gap,
+      nextExpected: (last && gap) ? addDays(last, gap) : null,
+      spend: spend,
+      pays: pays.filter(function (v, i, a) { return a.indexOf(v) === i; }),
+      upcoming: upcoming
+    });
+  });
+
+  var map = {};
+  out.cats.forEach(function (c) {
+    c.upcoming.forEach(function (u) {
+      var m = u.due.slice(0, 7);
+      if (!map[m]) map[m] = { month: m, CC: 0, Spay: 0, n: 0 };
+      map[m][u.kind] += u.amount;
+      map[m].n++;
+    });
+  });
+  out.months = Object.keys(map).sort().map(function (k) { return map[k]; });
+  return out;
+}
+
 /* category filter used by the Vet Expenses selector */
 var EXP_CATS = ['Vaccine', 'Deworm', 'Medical'];
 

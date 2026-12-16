@@ -225,10 +225,14 @@ function renderExpChips() {
   var all = allExpenses();
   var counts = { All: all.length, Vaccine: 0, Deworm: 0, Medical: 0 };
   all.forEach(function (x) { counts[x.cat] = (counts[x.cat] || 0) + 1; });
+  var otherN = 0;
+  otherCats().forEach(function (c) { otherN += c.purchases.length; });
   var tabs = [{ k: 'All', l: '\uD83D\uDC3E All' },
               { k: 'Vaccine', l: '\uD83D\uDC89 Vaccine' },
               { k: 'Deworm', l: '\uD83E\uDDF1 Deworm' },
-              { k: 'Medical', l: '\uD83E\uDE7A Medical' }];
+              { k: 'Medical', l: '\uD83E\uDE7A Medical' },
+              { k: 'Other', l: '\uD83D\uDED2 Other' }];
+  counts.Other = otherN;
   el.innerHTML = tabs.map(function (t) {
     return '<button class="chip' + (UI.expCat === t.k ? ' active' : '') + '" type="button" ' +
       'data-expcat="' + t.k + '">' + t.l + ' <span class="c">' + (counts[t.k] || 0) + '</span></button>';
@@ -239,11 +243,11 @@ function renderForecast() {
   var el = document.getElementById('expForecast');
   var card = document.getElementById('expForecastCard');
   if (!el) return;
-  if (UI.expCat === 'Medical') {
+  if (UI.expCat === 'Medical' || UI.expCat === 'Other') {
     if (card) card.hidden = true;
     return;
   }
-  if (card) card.hidden = false;
+  if (card) card.hidden = (UI.expCat === 'Other');
   var f = forecast(UI.expCat);
   var note = document.getElementById('expForecastNote');
   el.innerHTML = '<table><thead><tr><th>Window</th><th class="n">Renewals due</th>' +
@@ -260,11 +264,87 @@ function renderForecast() {
   }
 }
 
+function monthLabel(ym) {
+  var p = String(ym).split('-');
+  return MONS[+p[1] - 1] + ' ' + p[0];
+}
+
+function renderOther() {
+  var s = otherSummary();
+
+  var el = document.getElementById('expOtherCats');
+  if (!el) return;
+  if (!s.cats.length) {
+    el.innerHTML = '<div class="muted">No rows in the “Other Pet Expenses” block of the sheet yet.</div>';
+  } else {
+    var h = '<table class="pretty"><thead><tr><th>Category</th><th>Last purchase</th>' +
+      '<th class="n">Days since</th><th class="n">Lasts</th><th>Next expected</th>' +
+      '<th>Paid with</th><th class="n">Spent</th></tr></thead><tbody>';
+    s.cats.forEach(function (c) {
+      h += '<tr><td class="nowrap"><b>' + esc(c.name) + '</b></td>' +
+        '<td class="nowrap">' + (c.last ? fmtDate(c.last) : '\u2014') + '</td>' +
+        '<td class="n">' + (c.daysSince === null ? '\u2014' : c.daysSince + ' d') + '</td>' +
+        '<td class="n">' + (c.gap ? Math.round(c.gap) + ' d'
+          : '<span class="muted" title="log a second purchase of this category and the gap appears here">1 buy</span>') + '</td>' +
+        '<td class="nowrap">' + (c.nextExpected ? '~' + fmtDate(c.nextExpected) : '<span class="muted">\u2014</span>') + '</td>' +
+        '<td class="nowrap muted">' + esc(c.pays.join(' / ') || '\u2014') + '</td>' +
+        '<td class="n">' + money0(c.spend) + '</td></tr>';
+    });
+    h += '<tr class="totalrow"><td colspan="6">All other pet expenses</td><td class="n">' +
+      money0(s.spend) + '</td></tr></tbody></table>';
+    el.innerHTML = h;
+  }
+
+  var mel = document.getElementById('expOtherMonths');
+  if (!s.months.length) {
+    mel.innerHTML = '<div class="muted">Nothing scheduled \u2014 no Maribank CC or Spay Later due dates yet.</div>';
+  } else {
+    var m = '<table class="pretty"><thead><tr><th>Month</th><th class="n">Maribank CC</th>' +
+      '<th class="n">Spay Later</th><th class="n">Total to pay</th></tr></thead><tbody>';
+    var tc = 0, ts = 0;
+    s.months.forEach(function (r) {
+      tc += r.CC; ts += r.Spay;
+      m += '<tr><td class="nowrap"><b>' + monthLabel(r.month) + '</b></td>' +
+        '<td class="n">' + (r.CC ? money(r.CC) : '\u2014') + '</td>' +
+        '<td class="n">' + (r.Spay ? money(r.Spay) : '\u2014') + '</td>' +
+        '<td class="n"><b>' + money(r.CC + r.Spay) + '</b></td></tr>';
+    });
+    m += '<tr class="totalrow"><td>Total</td><td class="n">' + money(tc) + '</td>' +
+      '<td class="n">' + money(ts) + '</td><td class="n">' + money(tc + ts) + '</td></tr></tbody></table>';
+    mel.innerHTML = m;
+  }
+
+  document.getElementById('expOtherNote').textContent =
+    s.cats.length + ' categor' + (s.cats.length === 1 ? 'y' : 'ies') + ' \u00b7 ' + money0(s.spend) + ' spent';
+  var scheduled = s.months.reduce(function (a, r) { return a + r.CC + r.Spay; }, 0);
+  document.getElementById('expOtherPayNote').textContent =
+    'Maribank Savings: ' + money(s.savings) + ' taken straight out (' + s.savingsN + ' charge' +
+    (s.savingsN === 1 ? '' : 's') + '), already paid so it is not in the schedule below. ' +
+    'Schedule ' + money(scheduled) + ' + savings ' + money(s.savings) + ' = ' + money(scheduled + s.savings) +
+    ' total. Monthly: Maribank CC ' + money(s.ccMonth) + ', Spay Later ' + money(s.spayMonth) + '. ' +
+    'Per-payment figures come from the “Total Amount Paid/To be Paid” column (Cost \u00f7 Payment Term if blank).';
+}
+
 function renderExpenses() {
   renderExpChips();
+  var isOther = UI.expCat === 'Other';
+  ['expForecastCard', 'expCatCard', 'expPetCard', 'expEntryCard'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.hidden = isOther;
+  });
+  var oc = document.getElementById('expOtherCard');
+  if (oc) oc.hidden = !(isOther || UI.expCat === 'All');
+  if (!oc || !oc.hidden) renderOther();
+
   var t = expTotals(expList(UI.expCat));
-  var catLabel = UI.expCat === 'All' ? '' : UI.expCat + ' ';
-  var stats = [
+  var catLabel = (UI.expCat === 'All' || isOther) ? '' : UI.expCat + ' ';
+  var os = otherSummary();
+  var stats = isOther ? [
+    { k: 'lav', n: money0(os.spend), l: 'Other pet spend' },
+    { k: 'ok', n: money0(os.savings), l: 'Maribank Savings used' },
+    { k: 'warn', n: money0(os.ccMonth), l: 'Maribank CC / month' },
+    { k: 'bad', n: money0(os.spayMonth), l: 'Spay Later / month' }
+  ] : [
     { k: 'lav', n: money0(t.total), l: catLabel + 'spend' },
     { k: 'ok', n: money0(t.thisYear), l: 'This year (' + isoToday().slice(0, 4) + ')' },
     { k: 'warn', n: money0(t.thisMonth), l: 'This month' },

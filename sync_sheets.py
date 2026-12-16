@@ -201,6 +201,11 @@ def parse_vet_tab(ws, rich=None):
             kind, layout, cur = "medical", None, {"kind": "medical", "title": first, "pets": []}
             blocks.append(cur)
             continue
+        if "other pet expense" in low:
+            # handled by parse_other_expenses(); stop here so its rows are not read
+            # as pets of the medical block that precedes it
+            kind, layout, cur = None, None, None
+            continue
         if not first or "total cost" in low:
             continue
         if cur is None:
@@ -313,6 +318,101 @@ def parse_vet_tab(ws, rich=None):
             b["pets"] = [p for p in b["pets"] if p.get("records")]
 
     return blocks
+
+
+def norm(s):
+    """collapse whitespace + case, so 'Last Purchase\nDate' matches 'last purchase date'"""
+    return " ".join(str(s or "").split()).lower()
+
+
+def _add_year(iso):
+    y, m, d = (int(x) for x in iso.split("-"))
+    return "%04d-%02d-%02d" % (y + 1, m, d)
+
+
+def parse_other_expenses(rows):
+    """'Other Pet Expenses' block: Category + N x (Cost | Last Purchase Date |
+    Payment Type | Payment Term | Total Paid/To be Paid | Payment Due)."""
+    start = None
+    for i, row in enumerate(rows):
+        if "other pet expense" in norm(text(row[0]) if row else ""):
+            start = i
+            break
+    if start is None:
+        return {"categories": []}
+
+    hdr = None
+    for j in range(start + 1, min(start + 6, len(rows))):
+        if norm(text(rows[j][0])) == "category":
+            hdr = j
+            break
+    if hdr is None:
+        return {"categories": []}
+
+    header = rows[hdr]
+    starts = [c for c in range(1, len(header)) if norm(text(header[c])) == "cost"]
+    if not starts:
+        return {"categories": []}
+
+    by_cat, order = {}, []
+
+    def cell(row, idx):
+        return row[idx] if 0 <= idx < len(row) else None
+
+    for row in rows[hdr + 1:]:
+        name = text(row[0]) if row else ""
+        vals = {}
+        for s in starts:
+            if num(cell(row, s)) or cell(row, s + 1) not in (None, "") or text(cell(row, s + 2)):
+                vals[s] = True
+        if not name and not vals:
+            continue
+        if name and not vals and any(k in norm(name) for k in ("record", "expense", "total")):
+            break  # next block
+        if not name:
+            continue
+
+        purchases = []
+        for s in starts:
+            cost = num(cell(row, s))
+            raw_date = cell(row, s + 1)
+            date = to_iso(raw_date)
+            pay = text(cell(row, s + 2))
+            term_raw = cell(row, s + 3)
+            term = num(term_raw)
+            term_text = text(term_raw)
+            total = num(cell(row, s + 4))
+            raw_due = cell(row, s + 5)
+            due = to_iso(raw_due)
+            due_text = text(raw_due)
+            if cost is None and not date and not pay:
+                continue
+            year_fixed = False
+            # a due date BEFORE its purchase date is a typed-year slip (2026 vs 2027)
+            if due and date and due < date:
+                due = _add_year(due)
+                year_fixed = True
+            purchases.append({
+                "cost": cost,
+                "date": date,
+                "dateText": text(raw_date),
+                "pay": pay,
+                "term": term,
+                "termText": term_text,
+                "total": total if total is not None else cost,
+                "due": due,
+                "dueText": due_text,
+                "yearFixed": year_fixed,
+            })
+
+        if not purchases:
+            continue
+        if name not in by_cat:
+            by_cat[name] = []
+            order.append(name)
+        by_cat[name].extend(purchases)
+
+    return {"categories": [{"name": n, "purchases": by_cat[n]} for n in order]}
 
 
 def parse_ledger(ws):
@@ -571,6 +671,7 @@ def build():
         "tab": VET_TAB,
         "blocks": [{"kind": b["kind"], "title": b["title"]} for b in blocks],
         "pets": pets,
+        "otherExpenses": parse_other_expenses(grid(wb[VET_TAB])),
         "intervals": INTERVALS,
         "ledger": ledger,
     }

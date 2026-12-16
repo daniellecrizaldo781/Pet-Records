@@ -122,6 +122,19 @@
       <div class="tscroll" id="expTable"></div>
       <div class="legend">Every “Cost” cell in the Vet Record tab (vaccines + medical) is counted here. Add a new Date / Remarks / Cost column in the sheet and it appears automatically.</div>
     </div>
+
+    <div class="card" id="expOtherCard">
+      <div class="cardhead">
+        <h3>🛒 Other Pet Expenses</h3>
+        <span class="muted" id="expOtherNote"></span>
+      </div>
+      <div class="tscroll" id="expOtherCats"></div>
+      <div class="legend">“Lasts” = days between two purchases of the same category (appears after the 2nd buy).</div>
+
+      <div class="cardhead" style="margin-top:16px"><h3>💳 What to pay each month</h3></div>
+      <div class="tscroll" id="expOtherMonths"></div>
+      <div class="legend" id="expOtherPayNote"></div>
+    </div>
   </section>
 
 </main>
@@ -140,7 +153,7 @@
 <div id="printDoc" aria-hidden="true"></div>
 
 <script src="data.js?v=202612160024"></script>
-<script src="app-core.js?v=8"></script>
-<script src="app-ui.js?v=10"></script>
+<script src="app-core.js?v=9"></script>
+<script src="app-ui.js?v=12"></script>
 </body>
 </html>
