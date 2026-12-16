@@ -1,5 +1,5 @@
 window.PET_DATA = {
- "generated": "16 Dec 2026, 08:41 AM",
+ "generated": "16 Dec 2026, 06:13 PM",
  "sheetId": "13s3Vc3y6WVp9-6krtCtCNq7EcFEjV2sBK78Nm0qfeOc",
  "tab": "Vet Record",
  "blocks": [
@@ -100,8 +100,15 @@ window.PET_DATA = {
      {
       "date": "2026-02-07",
       "dateText": "07-Feb-2026",
-      "remarks": "",
-      "cost": null
+      "remarks": "Weight: 1.9kg",
+      "cost": 250.0,
+      "remarksRich": [
+       [
+        "Weight: 1.9kg",
+        true,
+        false
+       ]
+      ]
      },
      {
       "date": "2027-02-07",
@@ -133,7 +140,13 @@ window.PET_DATA = {
    "birthday": "2025-07-24",
    "birthdayText": "24-Jul-2025",
    "gender": "Female",
-   "weights": []
+   "weights": [
+    {
+     "date": "2026-02-07",
+     "kg": 1.9,
+     "text": "Weight: 1.9kg"
+    }
+   ]
   },
   {
    "name": "Tekla",
@@ -142,8 +155,15 @@ window.PET_DATA = {
      {
       "date": "2026-02-07",
       "dateText": "07-Feb-2026",
-      "remarks": "",
-      "cost": null
+      "remarks": "Weight: 2kg",
+      "cost": 250.0,
+      "remarksRich": [
+       [
+        "Weight: 2kg",
+        true,
+        false
+       ]
+      ]
      },
      {
       "date": "2027-02-07",
@@ -175,7 +195,13 @@ window.PET_DATA = {
    "birthday": "2025-07-24",
    "birthdayText": "24-Jul-2025",
    "gender": "Male",
-   "weights": []
+   "weights": [
+    {
+     "date": "2026-02-07",
+     "kg": 2.0,
+     "text": "Weight: 2kg"
+    }
+   ]
   },
   {
    "name": "Anya",
@@ -184,8 +210,15 @@ window.PET_DATA = {
      {
       "date": "2026-02-07",
       "dateText": "07-Feb-2026",
-      "remarks": "",
-      "cost": null
+      "remarks": "Weight: 1.6kg",
+      "cost": 250.0,
+      "remarksRich": [
+       [
+        "Weight: 1.6kg",
+        true,
+        false
+       ]
+      ]
      },
      {
       "date": "2027-02-07",
@@ -217,17 +250,30 @@ window.PET_DATA = {
    "birthday": "2025-06-08",
    "birthdayText": "June 8.2025",
    "gender": "Female",
-   "weights": []
+   "weights": [
+    {
+     "date": "2026-02-07",
+     "kg": 1.6,
+     "text": "Weight: 1.6kg"
+    }
+   ]
   },
   {
    "name": "Tyla",
    "rabies": {
     "events": [
      {
-      "date": "2026-03-07",
-      "dateText": "07-Mar-2026",
-      "remarks": "",
-      "cost": null
+      "date": "2026-04-04",
+      "dateText": "04-Apr-2026",
+      "remarks": "Weight: 1.7kg",
+      "cost": 250.0,
+      "remarksRich": [
+       [
+        "Weight: 1.7kg",
+        true,
+        false
+       ]
+      ]
      },
      {
       "date": "2027-03-07",
@@ -237,7 +283,7 @@ window.PET_DATA = {
      }
     ],
     "undated": false,
-    "given": "2026-03-07",
+    "given": "2026-04-04",
     "nextDue": "2027-03-07",
     "source": "sheet"
    },
@@ -258,7 +304,7 @@ window.PET_DATA = {
    "medical": [
     {
      "condition": "Pus Accumulation on Abdomen and Anemia",
-     "remarks": "Weight: 2.2kg\nMedical Treatment: Surgical Procedure with 6-Day Hospitalization and Medication\nMedication: Pain Reliever, Antibiotic, Black Armour, Perfomicare, and Thrombocare",
+     "remarks": "Weight: 2.2kg\nMedical Treatment: Surgical Procedure with 6-Day Hospitalization and Medication\nMedication: Pain Reliever, Antibiotic, Black Armour, Prefolic Cee, and Thrombocare",
      "cost": 21795.0,
      "date": "2026-12-09",
      "dateText": "9-Dec-2026 to 15-Dec-2026",
@@ -291,7 +337,7 @@ window.PET_DATA = {
        false
       ],
       [
-       "Pain Reliever, Antibiotic, Black Armour, Perfomicare, and Thrombocare",
+       "Pain Reliever, Antibiotic, Black Armour, Prefolic Cee, and Thrombocare",
        false,
        false
       ]
@@ -302,6 +348,11 @@ window.PET_DATA = {
    "birthdayText": "23-Jan-2026",
    "gender": "Female",
    "weights": [
+    {
+     "date": "2026-04-04",
+     "kg": 1.7,
+     "text": "Weight: 1.7kg"
+    },
     {
      "date": "2026-12-09",
      "kg": 2.2,
@@ -314,10 +365,17 @@ window.PET_DATA = {
    "rabies": {
     "events": [
      {
-      "date": "2026-03-07",
-      "dateText": "07-Mar-2026",
-      "remarks": "",
-      "cost": null
+      "date": "2026-04-04",
+      "dateText": "04-Apr-2026",
+      "remarks": "Weight: 7.1kg",
+      "cost": 250.0,
+      "remarksRich": [
+       [
+        "Weight: 7.1kg",
+        true,
+        false
+       ]
+      ]
      },
      {
       "date": "2027-03-07",
@@ -327,7 +385,7 @@ window.PET_DATA = {
      }
     ],
     "undated": false,
-    "given": "2026-03-07",
+    "given": "2026-04-04",
     "nextDue": "2027-03-07",
     "source": "sheet"
    },
@@ -349,7 +407,13 @@ window.PET_DATA = {
    "birthday": "2026-01-23",
    "birthdayText": "23-Jan-2026",
    "gender": "Female",
-   "weights": []
+   "weights": [
+    {
+     "date": "2026-04-04",
+     "kg": 7.1,
+     "text": "Weight: 7.1kg"
+    }
+   ]
   },
   {
    "name": "Stormy",
@@ -769,6 +833,18 @@ window.PET_DATA = {
       "due": "2026-12-11",
       "dueText": "11-Dec-2026",
       "yearFixed": false
+     },
+     {
+      "cost": 435.0,
+      "date": "2026-12-19",
+      "dateText": "19-Dec-2026",
+      "pay": "Maribank CC",
+      "term": 1.0,
+      "termText": "1.0",
+      "total": 435.0,
+      "due": "2027-02-01",
+      "dueText": "01-Feb-2026",
+      "yearFixed": true
      }
     ]
    },
