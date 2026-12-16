@@ -349,6 +349,17 @@ table.pretty tr.paidrow .tag.ok{background:#E4F6EC;color:#2F7F5C}
   .lb-card{padding:14px 12px 18px}
   .lb-head h3{font-size:16px}
 }
+/* ---------------- expenses: tables fill their cards ---------------- */
+#pageExpenses table{width:100%}
+#expTable table th:nth-child(4){width:46%}
+#expByPet table th:first-child,#expByPet table td:first-child{width:20%}
+#expForecast table th:first-child{width:34%}
+.other-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.other-grid>div{min-width:0}
+@media (max-width:1100px){ .other-grid{grid-template-columns:1fr;gap:0} }
+/* narrow screens: let the wide tables size to content and scroll inside their card */
+@media (max-width:760px){ #pageExpenses table{width:auto;min-width:100%} }
+
 /* ---------------- vaccine table + collapsed no-date group ---------------- */
 #vacTable table.vtable{width:100%}
 #vacTable .vtable th:nth-child(5){width:36%}

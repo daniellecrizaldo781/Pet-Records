@@ -350,8 +350,7 @@ function renderExpChips() {
   var all = allExpenses();
   var counts = { All: all.length, Vaccine: 0, Deworm: 0, Medical: 0 };
   all.forEach(function (x) { counts[x.cat] = (counts[x.cat] || 0) + 1; });
-  var otherN = 0;
-  otherCats().forEach(function (c) { otherN += c.purchases.length; });
+  var otherN = otherCats().length;   /* categories, matching the table rows */
   var tabs = [{ k: 'All', l: '\uD83D\uDC3E All' },
               { k: 'Vaccine', l: '\uD83D\uDC89 Vaccine' },
               { k: 'Deworm', l: '\uD83E\uDDF1 Deworm' },
