@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Pet Records">
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
 
@@ -93,9 +93,10 @@
 
   <!-- ============ EXPENSES ============ -->
   <section class="page" id="pageExpenses" hidden>
+    <div class="chips" id="expChips"></div>
     <div class="astrip" id="expStats"></div>
 
-    <div class="card">
+    <div class="card" id="expForecastCard">
       <div class="cardhead">
         <h3>🔮 Coming up — estimated vet spend</h3>
       </div>
@@ -103,7 +104,7 @@
       <div class="legend" id="expForecastNote"></div>
     </div>
 
-    <div class="card">
+    <div class="card" id="expCatCard">
       <div class="cardhead">
         <h3>🧾 Spend by Category</h3>
         <button class="btn sm" type="button" onclick="exportCSV()">⬇ Download CSV</button>
@@ -112,13 +113,13 @@
       <div class="bars" id="expBars"></div>
     </div>
 
-    <div class="card">
-      <div class="cardhead"><h3>🐾 Spend by Pet</h3></div>
+    <div class="card" id="expPetCard">
+      <div class="cardhead"><h3 id="expPetTitle">🐾 Spend by Pet</h3></div>
       <div class="tscroll" id="expByPet"></div>
     </div>
 
-    <div class="card">
-      <div class="cardhead"><h3>📋 All Vet Expense Entries</h3></div>
+    <div class="card" id="expEntryCard">
+      <div class="cardhead"><h3 id="expEntryTitle">📋 All Vet Expense Entries</h3></div>
       <div class="tscroll" id="expTable"></div>
       <div class="legend">Every “Cost” cell in the Vet Record tab (vaccines + medical) is counted here. Add a new Date / Remarks / Cost column in the sheet and it appears automatically.</div>
     </div>
@@ -139,8 +140,8 @@
 
 <div id="printDoc" aria-hidden="true"></div>
 
-<script src="data.js?v=202612152355"></script>
-<script src="app-core.js?v=5"></script>
-<script src="app-ui.js?v=7"></script>
+<script src="data.js?v=202612161400"></script>
+<script src="app-core.js?v=6"></script>
+<script src="app-ui.js?v=9"></script>
 </body>
 </html>

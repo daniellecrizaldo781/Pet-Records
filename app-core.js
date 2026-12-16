@@ -266,8 +266,17 @@ function sumBy(list, keyFn) {
   return order.map(function (k) { return { k: k, v: m[k] }; });
 }
 
-function expTotals() {
+/* category filter used by the Vet Expenses selector */
+var EXP_CATS = ['Vaccine', 'Deworm', 'Medical'];
+
+function expList(cat) {
   var list = allExpenses();
+  if (!cat || cat === 'All') return list;
+  return list.filter(function (x) { return x.cat === cat; });
+}
+
+function expTotals(list) {
+  list = list || allExpenses();
   var total = list.reduce(function (s, x) { return s + x.amount; }, 0);
   var yr = isoToday().slice(0, 4), mo = isoToday().slice(0, 7);
   var thisYear = 0, thisMonth = 0;
@@ -439,9 +448,11 @@ function lastCostFor(petName, kind) {
   return Number(evs[evs.length - 1].cost);
 }
 
-function forecast() {
+function forecast(cat) {
   var out = { d30: 0, d90: 0, d365: 0, n30: 0, n90: 0, n365: 0, noCost: 0 };
+  var kind = cat === 'Vaccine' ? 'rabies' : cat === 'Deworm' ? 'deworm' : null;
   allVacRows().forEach(function (r) {
+    if (kind && r.kind !== kind) return;
     if (!r.info.due || r.info.days === null) return;
     var d = r.info.days;
     if (d < 0 || d > 365) return;

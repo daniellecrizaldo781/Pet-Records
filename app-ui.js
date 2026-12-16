@@ -1,7 +1,8 @@
 /* app-ui.js — rendering, navigation, pet detail lightbox */
 'use strict';
 
-var UI = { page: 'overview', vacKind: 'rabies', vacFilter: 'all', search: '' };
+var UI = { page: 'overview', vacKind: 'rabies', vacFilter: 'all', search: '',
+           expCat: (localStorage.getItem('petExpCat') || 'All') };
 
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
@@ -253,29 +254,53 @@ function ledgerHtml(pet) {
 }
 
 /* ================= EXPENSES ================= */
+function renderExpChips() {
+  var el = document.getElementById('expChips');
+  if (!el) return;
+  var all = allExpenses();
+  var counts = { All: all.length, Vaccine: 0, Deworm: 0, Medical: 0 };
+  all.forEach(function (x) { counts[x.cat] = (counts[x.cat] || 0) + 1; });
+  var tabs = [{ k: 'All', l: '\uD83D\uDC3E All' },
+              { k: 'Vaccine', l: '\uD83D\uDC89 Vaccine' },
+              { k: 'Deworm', l: '\uD83E\uDDF1 Deworm' },
+              { k: 'Medical', l: '\uD83E\uDE7A Medical' }];
+  el.innerHTML = tabs.map(function (t) {
+    return '<button class="chip' + (UI.expCat === t.k ? ' active' : '') + '" type="button" ' +
+      'data-expcat="' + t.k + '">' + t.l + ' <span class="c">' + (counts[t.k] || 0) + '</span></button>';
+  }).join('');
+}
+
 function renderForecast() {
   var el = document.getElementById('expForecast');
+  var card = document.getElementById('expForecastCard');
   if (!el) return;
-  var f = forecast();
+  if (UI.expCat === 'Medical') {
+    if (card) card.hidden = true;
+    return;
+  }
+  if (card) card.hidden = false;
+  var f = forecast(UI.expCat);
+  var note = document.getElementById('expForecastNote');
   el.innerHTML = '<table><thead><tr><th>Window</th><th class="n">Renewals due</th>' +
     '<th class="n">Estimated cost</th></tr></thead><tbody>' +
     '<tr><td>Next 30 days</td><td class="n">' + f.n30 + '</td><td class="n">' + money(f.d30) + '</td></tr>' +
     '<tr><td>Next 90 days</td><td class="n">' + f.n90 + '</td><td class="n">' + money(f.d90) + '</td></tr>' +
     '<tr class="totalrow"><td>Next 12 months</td><td class="n">' + f.n365 +
     '</td><td class="n">' + money(f.d365) + '</td></tr></tbody></table>';
-  var note = document.getElementById('expForecastNote');
   if (note) {
     note.textContent = f.noCost
       ? 'Estimated from the last cost paid for that pet + vaccine. ' + f.noCost +
-        ' renewal(s) have no cost on the sheet yet, so they count as ₱0.'
+        ' renewal(s) have no cost of their own yet, so they use the average for that vaccine.'
       : 'Estimated from the last cost paid for that pet + vaccine.';
   }
 }
 
 function renderExpenses() {
-  var t = expTotals();
+  renderExpChips();
+  var t = expTotals(expList(UI.expCat));
+  var catLabel = UI.expCat === 'All' ? '' : UI.expCat + ' ';
   var stats = [
-    { k: 'lav', n: money0(t.total), l: 'Total vet spend' },
+    { k: 'lav', n: money0(t.total), l: catLabel + 'spend' },
     { k: 'ok', n: money0(t.thisYear), l: 'This year (' + isoToday().slice(0, 4) + ')' },
     { k: 'warn', n: money0(t.thisMonth), l: 'This month' },
     { k: 'bad', n: money0(t.avgPerPet), l: 'Avg per pet' }
@@ -285,16 +310,19 @@ function renderExpenses() {
       '</span><span class="l">' + s.l + '</span></div>';
   }).join('');
 
-  var CATS = [{ k: 'Vaccine', cls: 'v', emoji: '\uD83D\uDC89' },
-              { k: 'Deworm', cls: 'w', emoji: '\uD83E\uDDF1' },
-              { k: 'Medical', cls: 'm', emoji: '\uD83E\uDE7A' }];
+  var ALL_CATS = [{ k: 'Vaccine', cls: 'v', emoji: '\uD83D\uDC89' },
+                  { k: 'Deworm', cls: 'w', emoji: '\uD83E\uDDF1' },
+                  { k: 'Medical', cls: 'm', emoji: '\uD83E\uDE7A' }];
+  var CATS = UI.expCat === 'All' ? ALL_CATS : ALL_CATS.filter(function (c) { return c.k === UI.expCat; });
   var byCat = {};
   t.list.forEach(function (x) {
     var c = byCat[x.cat] || (byCat[x.cat] = { v: 0, n: 0 });
     c.v += x.amount; c.n += 1;
   });
 
-  /* ---- per-category cards ---- */
+  /* ---- per-category cards (All view only) ---- */
+  var catCard = document.getElementById('expCatCard');
+  if (catCard) catCard.hidden = (UI.expCat !== 'All');
   var catsEl = document.getElementById('expCats');
   if (catsEl) {
     catsEl.innerHTML = CATS.map(function (c) {
@@ -320,9 +348,15 @@ function renderExpenses() {
   }).join('');
 
   /* ---- pets x category pivot with a totals row ---- */
+  var petTitle = document.getElementById('expPetTitle');
+  if (petTitle) petTitle.textContent = '\uD83D\uDC3E Spend by Pet' + (UI.expCat === 'All' ? '' : ' \u2014 ' + UI.expCat);
+  var entryTitle = document.getElementById('expEntryTitle');
+  if (entryTitle) entryTitle.textContent = '\uD83D\uDCCB ' + (UI.expCat === 'All' ? 'All Vet Expense Entries' : UI.expCat + ' Entries');
   var petEl = document.getElementById('expByPet');
   if (!t.list.length) {
-    petEl.innerHTML = '<div class="muted">No cost in the sheet yet.</div>';
+    petEl.innerHTML = '<div class="muted">No ' + (UI.expCat === 'All' ? '' : UI.expCat + ' ') +
+      'cost has been entered in the sheet yet' +
+      (UI.expCat === 'All' ? '.' : ' — add a Cost cell in that column and it lands here.') + '</div>';
   } else {
     var per = {}, keys = [];
     t.list.forEach(function (x) {
@@ -348,7 +382,7 @@ function renderExpenses() {
       tot.n += r.n; tot.total += r.total;
       ph += '<td class="n">' + r.n + '</td><td class="n"><b>' + money(r.total) + '</b></td></tr>';
     });
-    ph += '<tr class="totalrow"><td>All pets</td>' +
+    ph += '<tr class="totalrow"><td>' + (UI.expCat === 'All' ? 'All pets' : 'All pets \u2014 ' + UI.expCat) + '</td>' +
       CATS.map(function (c) { return '<td class="n">' + money(tot[c.k]) + '</td>'; }).join('') +
       '<td class="n">' + tot.n + '</td><td class="n">' + money(tot.total) + '</td></tr>' +
       '</tbody></table>';
@@ -371,7 +405,8 @@ function renderExpenses() {
       '<td class="muted">' + esc(x.desc) + '</td>' +
       '<td class="n">' + money(x.amount) + '</td></tr>';
   });
-  h += '<tr class="totalrow"><td colspan="4">Total (' + t.list.length + ' entries)</td>' +
+  h += '<tr class="totalrow"><td colspan="4">Total (' + t.list.length + ' entries' +
+    (UI.expCat === 'All' ? '' : ' \u00b7 ' + UI.expCat) + ')</td>' +
     '<td class="n">' + money(t.total) + '</td></tr></tbody></table>';
   tblEl.innerHTML = h;
 }
@@ -546,6 +581,14 @@ document.addEventListener('click', function (e) {
   var t = e.target;
   var nav = t.closest ? t.closest('[data-page]') : null;
   if (nav && nav.classList.contains('nav-btn')) { setPage(nav.getAttribute('data-page')); return; }
+
+  var ec = t.closest ? t.closest('[data-expcat]') : null;
+  if (ec) {
+    UI.expCat = ec.getAttribute('data-expcat');
+    try { localStorage.setItem('petExpCat', UI.expCat); } catch (e) {}
+    render();
+    return;
+  }
 
   var vk = t.closest ? t.closest('[data-vkind]') : null;
   if (vk) { UI.vacKind = vk.getAttribute('data-vkind'); UI.vacFilter = 'all'; render(); return; }
