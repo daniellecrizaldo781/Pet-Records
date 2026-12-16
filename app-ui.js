@@ -163,36 +163,60 @@ function renderVacTable() {
 /* ================= MEDICAL ================= */
 function renderMedical() {
   var el = document.getElementById('medList');
-  var recs = [];
+  var pets = [], recs = [];
   PETS.forEach(function (p) {
+    if (!(p.medical || []).length) return;
+    pets.push(p);
     (p.medical || []).forEach(function (m) { recs.push({ pet: p.name, m: m }); });
   });
-  document.getElementById('medCount').textContent = recs.length + ' record' + (recs.length === 1 ? '' : 's');
+  document.getElementById('medCount').textContent =
+    recs.length + ' record' + (recs.length === 1 ? '' : 's') + ' \u00b7 ' +
+    pets.length + ' pet' + (pets.length === 1 ? '' : 's');
 
   if (!recs.length) {
     el.innerHTML = '<div class="muted">No medical record in the sheet yet. ' +
       'Fill the MEDICAL RECORDS block (Condition / Remarks / Cost / Date / Follow Up) and it appears here.</div>';
     return;
   }
-  recs.sort(function (a, b) { return String(b.m.date || '').localeCompare(String(a.m.date || '')); });
 
   var h = '';
-  recs.forEach(function (x) {
-    var m = x.m, d = m.followUp ? daysUntil(m.followUp) : null;
-    var hot = d !== null && d <= 7;
-    h += '<div class="mrec' + (hot ? ' hot' : '') + '">' +
-      '<div class="m-top"><span class="pet">' + esc(x.pet) + '</span><b>' +
-        richHtml(m.conditionRich, m.condition || 'Medical record') + '</b>' +
-      (m.followUp ? statusTag({ status: d < 0 ? 'overdue' : (d <= 30 ? 'soon' : 'ok'), days: d }) : '') + '</div>' +
+  pets.forEach(function (p) {
+    var list = p.medical.slice().sort(function (a, b) {
+      return String(b.date || '').localeCompare(String(a.date || ''));
+    });
+    var spend = list.reduce(function (s, m) { return s + (Number(m.cost) || 0); }, 0);
+    var open = list.filter(function (m) { return m.followUp && daysUntil(m.followUp) <= 30; }).length;
+
+    h += '<div class="medpet">' +
+      '<div class="medpet-head">' +
+        '<span class="avatar">' + esc(p.name.slice(0, 1).toUpperCase()) + '</span>' +
+        '<div class="medpet-id"><h4>' + esc(p.name) + '</h4>' +
+          '<div class="mmeta">' + petMetaLine(p) + '</div></div>' +
+        '<div class="mstat">' +
+          '<b>' + list.length + '</b> record' + (list.length === 1 ? '' : 's') +
+          (spend ? ' \u00b7 <b>' + money0(spend) + '</b>' : '') +
+          (open ? ' <span class="tag warn">' + open + ' follow-up due</span>' : '') +
+        '</div>' +
+      '</div>';
+
+    list.forEach(function (m) {
+      var d = m.followUp ? daysUntil(m.followUp) : null;
+      var hot = d !== null && d <= 7;
+      h += '<div class="mrec' + (hot ? ' hot' : '') + '">' +
+        '<div class="m-top"><b>' +
+          richHtml(m.conditionRich, m.condition || 'Medical record') + '</b>' +
+        (m.followUp ? statusTag({ status: d < 0 ? 'overdue' : (d <= 30 ? 'soon' : 'ok'), days: d }) : '') + '</div>' +
       (m.remarks ? '<p>' + richHtml(m.remarksRich, m.remarks) + '</p>' : '') +
       '<div class="m-meta">' +
         '<span>🗓 ' + esc(m.dateText || (m.date ? fmtDate(m.date) : '—')) + '</span>' +
         (m.followUp ? '<span>🔁 Follow-up ' + fmtDate(m.followUp) + ' · ' + relDays(d) + '</span>' : '') +
         (m.cost ? '<span>💸 ' + money(m.cost) + '</span>' : '') +
       '</div>';
-    if (LEDGER && LEDGER.pet && LEDGER.pet.toLowerCase() === x.pet.toLowerCase()) {
-      h += ledgerHtml(x.pet);
-    }
+      if (LEDGER && LEDGER.pet && LEDGER.pet.toLowerCase() === p.name.toLowerCase()) {
+        h += ledgerHtml(p.name);
+      }
+      h += '</div>';
+    });
     h += '</div>';
   });
   el.innerHTML = h;
