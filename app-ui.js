@@ -1,14 +1,8 @@
 /* app-ui.js — rendering, navigation, pet detail lightbox */
 'use strict';
 
-function loadPaid() {
-  try { return JSON.parse(localStorage.getItem('petOtherPaid') || '{}') || {}; }
-  catch (e) { return {}; }
-}
-
 var UI = { page: 'overview', vacKind: 'rabies', vacFilter: 'all', search: '',
-           expCat: (localStorage.getItem('petExpCat') || 'All'),
-           otherPaid: loadPaid() };
+           expCat: (localStorage.getItem('petExpCat') || 'All') };
 
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
@@ -327,39 +321,58 @@ function renderOther() {
 
   var sel = document.getElementById('expOtherSpend');
   var curMonth = isoToday().slice(0, 7);
-  if (!s.payMonths.length) {
-    sel.innerHTML = '<div class="muted">No dated purchase in the sheet yet.</div>';
+  if (!s.spendMonths.length) {
+    sel.innerHTML = '<div class="muted">No purchase paid from Maribank Savings yet — ' +
+      'only those count as spend here.</div>';
   } else {
-    var sh = '<table class="pretty"><thead><tr><th>Month</th>' +
-      '<th class="n">\uD83C\uDFE6 Savings</th><th class="n">\uD83D\uDCB3 Maribank CC</th>' +
-      '<th class="n">\uD83D\uDECD Spay Later</th><th class="n">Total</th><th></th></tr></thead><tbody>';
-    var tS = 0, tC = 0, tP = 0;
-    s.payMonths.forEach(function (r) {
-      var paid = !!UI.otherPaid[r.month];
+    var sh = '<table class="pretty"><thead><tr><th>Month</th><th class="n">Purchases</th>' +
+      '<th class="n">Spent</th></tr></thead><tbody>';
+    var nTot = 0;
+    s.spendMonths.slice().reverse().forEach(function (r) {
       var isNow = r.month === curMonth;
-      tS += r.savings; tC += r.cc; tP += r.spay;
-      sh += '<tr class="' + (paid ? 'paidrow' : '') + '">' +
-        '<td class="nowrap"><b>' + monthLabel(r.month) + '</b>' +
-          (isNow ? ' <span class="tag warn">this month</span>' : '') +
-          (paid ? ' <span class="tag ok">\u2713 paid</span>' : '') + '</td>' +
-        '<td class="n">' + (r.savings ? money(r.savings) : '\u2014') + '</td>' +
-        '<td class="n">' + (r.cc ? money(r.cc) : '\u2014') + '</td>' +
-        '<td class="n">' + (r.spay ? money(r.spay) : '\u2014') + '</td>' +
-        '<td class="n"><b>' + money(r.total) + '</b></td>' +
-        '<td class="nowrap"><button class="btn sm" type="button" data-paidmonth="' + r.month + '">' +
-          (paid ? 'Undo' : 'Mark paid') + '</button></td></tr>';
+      nTot += r.n;
+      sh += '<tr><td class="nowrap"><b>' + monthLabel(r.month) + '</b>' +
+        (isNow ? ' <span class="tag warn">this month</span>' : '') + '</td>' +
+        '<td class="n">' + r.n + '</td><td class="n">' + money(r.spent) + '</td></tr>';
     });
-    sh += '<tr class="totalrow"><td>Total</td><td class="n">' + money(tS) + '</td>' +
-      '<td class="n">' + money(tC) + '</td><td class="n">' + money(tP) + '</td>' +
-      '<td class="n">' + money(tS + tC + tP) + '</td><td></td></tr></tbody></table>';
+    sh += '<tr class="totalrow"><td>Total</td><td class="n">' + nTot +
+      '</td><td class="n">' + money(s.savingsMonths) + '</td></tr></tbody></table>';
     sel.innerHTML = sh;
   }
   document.getElementById('expOtherSpendNote').textContent =
-    'Savings = money actually taken out of Maribank Savings that month. Maribank CC and Spay Later are ' +
-    'the payments due that month (from the sheet’s Payment Due). Savings this month (' +
-    monthLabel(curMonth) + '): ' + money(s.thisMonth) + ' \u00b7 average ' + money(s.avgMonth) +
-    '/month across ' + s.spendMonths.length + ' month' + (s.spendMonths.length === 1 ? '' : 's') +
-    '. “Mark paid” greys the month out and is remembered on this device.';
+    'Only purchases paid from Maribank Savings count as spend. This month (' + monthLabel(curMonth) +
+    '): ' + money(s.thisMonth) + ' \u00b7 average ' + money(s.avgMonth) + '/month across ' +
+    s.spendMonths.length + ' month' + (s.spendMonths.length === 1 ? '' : 's') +
+    '. Maribank CC and Spay Later are scheduled payments — see “What to pay each month” below.';
+
+  var mel = document.getElementById('expOtherMonths');
+  if (!s.months.length) {
+    mel.innerHTML = '<div class="muted">Nothing scheduled \u2014 no Maribank CC or Spay Later due dates yet.</div>';
+  } else {
+    var m = '<table class="pretty"><thead><tr><th>Month</th><th class="n">Maribank CC</th>' +
+      '<th class="n">Spay Later</th><th class="n">Total to pay</th></tr></thead><tbody>';
+    var tc = 0, ts = 0;
+    s.months.forEach(function (r) {
+      tc += r.CC; ts += r.Spay;
+      m += '<tr><td class="nowrap"><b>' + monthLabel(r.month) + '</b></td>' +
+        '<td class="n">' + (r.CC ? money(r.CC) : '\u2014') + '</td>' +
+        '<td class="n">' + (r.Spay ? money(r.Spay) : '\u2014') + '</td>' +
+        '<td class="n"><b>' + money(r.CC + r.Spay) + '</b></td></tr>';
+    });
+    m += '<tr class="totalrow"><td>Total</td><td class="n">' + money(tc) + '</td>' +
+      '<td class="n">' + money(ts) + '</td><td class="n">' + money(tc + ts) + '</td></tr></tbody></table>';
+    mel.innerHTML = m;
+  }
+
+  document.getElementById('expOtherNote').textContent =
+    s.cats.length + ' categor' + (s.cats.length === 1 ? 'y' : 'ies') + ' \u00b7 ' + money0(s.spend) + ' spent';
+  var scheduled = s.months.reduce(function (a, r) { return a + r.CC + r.Spay; }, 0);
+  document.getElementById('expOtherPayNote').textContent =
+    'Maribank Savings: ' + money(s.savings) + ' taken straight out (' + s.savingsN + ' charge' +
+    (s.savingsN === 1 ? '' : 's') + '), already paid so it is not in the schedule below. ' +
+    'Schedule ' + money(scheduled) + ' + savings ' + money(s.savings) + ' = ' + money(scheduled + s.savings) +
+    ' total. Monthly: Maribank CC ' + money(s.ccMonth) + ', Spay Later ' + money(s.spayMonth) + '. ' +
+    'Per-payment figures come from the “Total Amount Paid/To be Paid” column (Cost \u00f7 Payment Term if blank).';
 }
 
 function renderExpenses() {
@@ -683,16 +696,6 @@ document.addEventListener('click', function (e) {
   var t = e.target;
   var nav = t.closest ? t.closest('[data-page]') : null;
   if (nav && nav.classList.contains('nav-btn')) { setPage(nav.getAttribute('data-page')); return; }
-
-  var pm = t.closest ? t.closest('[data-paidmonth]') : null;
-  if (pm) {
-    var mk = pm.getAttribute('data-paidmonth');
-    if (UI.otherPaid[mk]) delete UI.otherPaid[mk];
-    else UI.otherPaid[mk] = true;
-    try { localStorage.setItem('petOtherPaid', JSON.stringify(UI.otherPaid)); } catch (e) {}
-    renderOther();
-    return;
-  }
 
   var ec = t.closest ? t.closest('[data-expcat]') : null;
   if (ec) {

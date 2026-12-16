@@ -262,9 +262,6 @@ table.pretty tr.totalrow td{
   background:#FFE1EE;font-weight:800;border-top:2px solid var(--rose);border-bottom:0;
 }
 table.pretty td.zero{color:#D3C1CB}
-table.pretty tr.paidrow td{background:#FAF7F9!important;color:#B6A5B0}
-table.pretty tr.paidrow b{color:#B6A5B0}
-table.pretty tr.paidrow .tag.ok{background:#E4F6EC;color:#2F7F5C}
 
 /* ---------------- medical: one group per pet ---------------- */
 .medpet{margin-bottom:20px}
