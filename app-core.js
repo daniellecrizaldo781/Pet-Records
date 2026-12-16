@@ -165,7 +165,10 @@ var STATUS_META = {
 function statusTag(info) {
   var m = STATUS_META[info.status] || STATUS_META.nodate;
   var txt = m.label;
-  if (info.status === 'soon') txt = 'Due ' + relDays(info.days);
+  if (info.status === 'soon') {
+    txt = 'Due ' + relDays(info.days);
+    if (info.days <= 7) m = { tag: 'hot', label: 'Due soon' };  /* one week = orange */
+  }
   if (info.status === 'overdue') txt = 'Overdue ' + Math.abs(info.days) + 'd';
   return '<span class="tag ' + m.tag + '">' + esc(txt) + '</span>';
 }

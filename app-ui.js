@@ -8,7 +8,7 @@ function loadPaid() {
 
 var UI = { page: 'overview', vacKind: 'rabies', vacFilter: 'all', search: '',
            expCat: (localStorage.getItem('petExpCat') || 'All'),
-           otherPaid: loadPaid() };
+           otherPaid: loadPaid(), statFilter: null };
 
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
@@ -36,24 +36,56 @@ function renderStats() {
     { k: 'lav', n: c.upcoming, l: 'Coming up (90 days)', f: 'upcoming' },
     { k: 'ok', n: c.nodate, l: 'No date yet', f: 'nodate' }
   ];
-  var h = '';
-  cards.forEach(function (x) {
-    h += '<button class="astat ' + x.k + (UI.vacFilter === x.f ? ' on' : '') + '" type="button" ' +
-         'data-vac="' + x.f + '"><span class="n">' + x.n + '</span>' +
-         '<span class="l">' + x.l + '</span></button>';
-  });
-  box.innerHTML = h;
+  box.innerHTML = cards.map(function (x) {
+    var on = UI.statFilter === x.f;
+    return '<button class="astat ' + x.k + (on ? ' on' : '') + '" type="button" ' +
+      'aria-pressed="' + on + '" title="' + (on ? 'Tap again to show every pet' : 'Tap to show only these pets') +
+      '" data-stat="' + x.f + '"><span class="n">' + x.n + '</span><span class="l">' + x.l + '</span></button>';
+  }).join('');
+}
+
+function statMatch(p, f) {
+  if (!f) return true;
+  function hit(i) {
+    if (f === 'upcoming') return i.status === 'upcoming' || i.status === 'ok';
+    return i.status === f;
+  }
+  return hit(vacInfo(p, 'rabies')) || hit(vacInfo(p, 'deworm'));
+}
+
+var STAT_LABEL = { overdue: 'Overdue renewals', soon: 'Due in 30 days',
+                   upcoming: 'Coming up (90 days)', nodate: 'No date yet' };
+
+/* how many renewal rows are in a band (a pet can be in two) */
+function statCount(f) {
+  return allVacRows().filter(function (r) {
+    if (f === 'upcoming') return r.info.status === 'upcoming' || r.info.status === 'ok';
+    return r.info.status === f;
+  }).length;
 }
 
 function renderPets() {
   var grid = document.getElementById('ovPets');
   var q = UI.search.trim().toLowerCase();
-  var list = PETS.filter(function (p) { return !q || p.name.toLowerCase().indexOf(q) >= 0; });
-  document.getElementById('ovCount').textContent = PETS.length + ' pets · ' + list.length + ' shown';
+  var list = PETS.filter(function (p) {
+    return (!q || p.name.toLowerCase().indexOf(q) >= 0) && statMatch(p, UI.statFilter);
+  });
+  var countEl = document.getElementById('ovCount');
+  var txt = PETS.length + ' pets \u00b7 ' + list.length + ' shown';
+  if (UI.statFilter) {
+    var n = statCount(UI.statFilter);
+    countEl.innerHTML = esc(txt) + ' <button class="tag lav" type="button" data-clearstat="1" ' +
+      'style="cursor:pointer;margin-left:6px" title="Tap to clear the filter">' +
+      esc(STAT_LABEL[UI.statFilter] || '') + ' \u00b7 ' + n + ' renewal' + (n === 1 ? '' : 's') +
+      ' \u2715</button>';
+  } else {
+    countEl.textContent = txt;
+  }
   document.getElementById('ovStamp').textContent = GENERATED ? 'sheet synced ' + GENERATED : '';
 
   if (!list.length) {
-    grid.innerHTML = '<div class="empty">No pet matches “' + esc(UI.search) + '”.</div>';
+    grid.innerHTML = '<div class="empty">No pet matches \u201c' + esc(UI.search) + '\u201d' +
+      (UI.statFilter ? ' in this filter.' : '.') + '</div>';
     return;
   }
   var exp = {};
@@ -68,12 +100,12 @@ function renderPets() {
       '<h3>' + esc(p.name) + '</h3></span>' +
       '<span class="pmeta">' + petMetaLine(p) + '</span>' +
       '<span class="cl"><span class="k">Rabies</span>' +
-        (r.due ? fmtDate(r.due) : '—') + statusTag(r) + '</span>' +
+        (r.due ? fmtDate(r.due) : '\u2014') + statusTag(r) + '</span>' +
       '<span class="cl"><span class="k">Deworm</span>' +
-        (d.due ? fmtDate(d.due) : '—') + statusTag(d) + '</span>' +
-      '<span class="cfoot"><span>🩺 ' + (p.medical || []).length + ' medical</span>' +
-        (ws ? '<span>⚖ ' + fmtKg(ws.last.kg) + '</span>' : '') +
-        '<span>💸 ' + money0(exp[p.name] || 0) + '</span></span>' +
+        (d.due ? fmtDate(d.due) : '\u2014') + statusTag(d) + '</span>' +
+      '<span class="cfoot"><span>\uD83E\uDE7A ' + (p.medical || []).length + ' medical</span>' +
+        (ws ? '<span>\u2696 ' + fmtKg(ws.last.kg) + '</span>' : '') +
+        '<span>\uD83D\uDCB8 ' + money0(exp[p.name] || 0) + '</span></span>' +
       '</button>';
   });
   grid.innerHTML = h;
@@ -131,6 +163,28 @@ function renderVacStats() {
   }).join('');
 }
 
+function vacRowHtml(r) {
+  var i = r.info;
+  var auto = (i.source === 'interval' && i.due)
+    ? ' <span class="muted" title="no future date on the sheet, so the interval was added">+ '
+      + i.months + ' mo</span>' : '';
+  return '<tr><td class="nowrap"><b>' + esc(r.pet) + '</b></td>' +
+    '<td class="nowrap">' + (i.given ? fmtDate(i.given) : '\u2014') + '</td>' +
+    '<td class="nowrap">' + (i.due ? fmtDate(i.due) : '\u2014') + auto + '</td>' +
+    '<td>' + statusTag(i) +
+      (i.stale ? ' <span class="tag grey" title="newest date on the sheet is over a year old">check the sheet</span>' : '') +
+      '</td>' +
+    '<td class="muted">' + richHtml(i.lastNote && i.lastNote.remarksRich,
+      (i.lastNote && i.lastNote.remarks) || '\u2014') + '</td>' +
+    '<td class="n">' + (i.last && i.last.cost ? money(i.last.cost) : '\u2014') + '</td></tr>';
+}
+
+function vacTableHtml(rows) {
+  return '<table class="vtable"><thead><tr><th>Pet</th><th>Given</th><th>Next due</th>' +
+    '<th>Status</th><th>Remarks</th><th class="n">Cost</th></tr></thead><tbody>' +
+    rows.map(vacRowHtml).join('') + '</tbody></table>';
+}
+
 function renderVacTable() {
   var rows = kindRows(UI.vacKind);
   if (UI.vacFilter !== 'all') {
@@ -144,29 +198,81 @@ function renderVacTable() {
 
   if (!rows.length) { el.innerHTML = '<div class="muted">Nothing in this filter.</div>'; return; }
 
-  var h = '<table><thead><tr><th>Pet</th><th>Given</th><th>Next due</th><th>Status</th>' +
-    '<th>Remarks</th><th class="n">Cost</th></tr></thead><tbody>';
-  rows.forEach(function (r) {
-    var i = r.info;
-    var auto = (i.source === 'interval' && i.due)
-      ? ' <span class="muted" title="no future date on the sheet, so the interval was added">+ '
-        + i.months + ' mo</span>' : '';
-    h += '<tr><td class="nowrap"><b>' + esc(r.pet) + '</b></td>' +
-      '<td class="nowrap">' + (i.given ? fmtDate(i.given) : '—') + '</td>' +
-      '<td class="nowrap">' + (i.due ? fmtDate(i.due) : '—') + auto +
-        (i.days !== null ? ' <span class="muted">(' + relDays(i.days) + ')</span>' : '') + '</td>' +
-      '<td>' + statusTag(i) +
-        (i.stale ? ' <span class="tag grey" title="newest date on the sheet is over a year old">check the sheet</span>' : '') +
-        '</td>' +
-      '<td class="muted">' + richHtml(i.lastNote && i.lastNote.remarksRich,
-        (i.lastNote && i.lastNote.remarks) || '—') + '</td>' +
-      '<td class="n">' + (i.last && i.last.cost ? money(i.last.cost) : '—') + '</td></tr>';
-  });
-  h += '</tbody></table>';
+  var dated = rows.filter(function (r) { return r.info.status !== 'nodate'; });
+  var undated = rows.filter(function (r) { return r.info.status === 'nodate'; });
+
+  var h = dated.length ? vacTableHtml(dated)
+    : '<div class="muted">Every pet in this filter has no date on the sheet yet.</div>';
+
+  if (undated.length) {
+    h += '<details class="nodatewrap"' + (UI.vacFilter === 'nodate' ? ' open' : '') + '>' +
+      '<summary>' + undated.length + ' pet' + (undated.length === 1 ? '' : 's') +
+      ' with no date on the sheet <span class="muted">\u2014 tap to open</span></summary>' +
+      vacTableHtml(undated) + '</details>';
+  }
   el.innerHTML = h;
 }
 
 /* ================= MEDICAL ================= */
+function medParts(m) {
+  var lines = String(m.remarks || '').split(/\n+/).map(function (s) { return s.trim(); })
+    .filter(function (s) { return s; });
+  var out = { fields: [], text: [] };
+  lines.forEach(function (l) {
+    var mm = l.match(/^([^:]{2,30}):\s*(.+)$/);
+    if (mm) out.fields.push({ k: mm[1].trim(), v: mm[2].trim() });
+    else out.text.push(l);
+  });
+  return out;
+}
+
+function medRecHtml(m) {
+  var d = m.followUp ? daysUntil(m.followUp) : null;
+  var hot = d !== null && d <= 7;
+  var parts = medParts(m);
+  var meds = [], side = [], body = [];
+
+  parts.fields.forEach(function (f) {
+    var k = f.k.toLowerCase();
+    if (k.indexOf('medication') === 0) {
+      meds = f.v.split(/,\s*|\s+and\s+/i).map(function (s) { return s.trim(); })
+        .filter(function (s) { return s; });
+    } else if (k.indexOf('weight') === 0) {
+      side.push({ k: 'Weight', v: f.v });
+    } else {
+      body.push(f);
+    }
+  });
+
+  var h = '<div class="mrec' + (hot ? ' hot' : '') + '">' +
+    '<div class="m-top"><b>' + richHtml(m.conditionRich, m.condition || 'Medical record') + '</b>' +
+    (m.followUp ? statusTag({ status: d < 0 ? 'overdue' : (d <= 30 ? 'soon' : 'ok'), days: d }) : '') +
+    '</div><div class="m-cols"><div class="m-left">';
+
+  body.forEach(function (f) {
+    h += '<p><span class="mk">' + esc(f.k) + '</span>' + esc(f.v) + '</p>';
+  });
+  parts.text.forEach(function (t) { h += '<p>' + esc(t) + '</p>'; });
+  if (meds.length) {
+    h += '<div class="m-meds"><span class="mk">Medication</span>' +
+      meds.map(function (x) { return '<span class="mchip">' + esc(x) + '</span>'; }).join('') + '</div>';
+  }
+
+  h += '</div><aside class="m-side">';
+  side.forEach(function (f) {
+    h += '<div class="mrow"><span>' + esc(f.k) + '</span><b>' + esc(f.v) + '</b></div>';
+  });
+  h += '<div class="mrow"><span>Treated</span><b>' +
+    esc(m.dateText || (m.date ? fmtDate(m.date) : '\u2014')) + '</b></div>';
+  if (m.followUp) {
+    h += '<div class="mrow"><span>Follow-up</span><b>' + fmtDate(m.followUp) +
+      ' <i>' + relDays(d) + '</i></b></div>';
+  }
+  if (m.cost) h += '<div class="mrow"><span>Cost</span><b>' + money(m.cost) + '</b></div>';
+  h += '</aside></div>';
+  return h;
+}
+
 function renderMedical() {
   var el = document.getElementById('medList');
   var pets = [], recs = [];
@@ -206,18 +312,7 @@ function renderMedical() {
       '</div>';
 
     list.forEach(function (m) {
-      var d = m.followUp ? daysUntil(m.followUp) : null;
-      var hot = d !== null && d <= 7;
-      h += '<div class="mrec' + (hot ? ' hot' : '') + '">' +
-        '<div class="m-top"><b>' +
-          richHtml(m.conditionRich, m.condition || 'Medical record') + '</b>' +
-        (m.followUp ? statusTag({ status: d < 0 ? 'overdue' : (d <= 30 ? 'soon' : 'ok'), days: d }) : '') + '</div>' +
-      (m.remarks ? '<p>' + richHtml(m.remarksRich, m.remarks) + '</p>' : '') +
-      '<div class="m-meta">' +
-        '<span>🗓 ' + esc(m.dateText || (m.date ? fmtDate(m.date) : '—')) + '</span>' +
-        (m.followUp ? '<span>🔁 Follow-up ' + fmtDate(m.followUp) + ' · ' + relDays(d) + '</span>' : '') +
-        (m.cost ? '<span>💸 ' + money(m.cost) + '</span>' : '') +
-      '</div>';
+      h += medRecHtml(m);
       if (LEDGER && LEDGER.pet && LEDGER.pet.toLowerCase() === p.name.toLowerCase()) {
         h += ledgerHtml(p.name);
       }
@@ -728,6 +823,17 @@ document.addEventListener('click', function (e) {
 
   var vk = t.closest ? t.closest('[data-vkind]') : null;
   if (vk) { UI.vacKind = vk.getAttribute('data-vkind'); UI.vacFilter = 'all'; render(); return; }
+
+  var st = t.closest ? t.closest('[data-stat]') : null;
+  if (st) {
+    var f = st.getAttribute('data-stat');
+    UI.statFilter = (UI.statFilter === f) ? null : f;
+    renderStats(); renderPets();
+    return;
+  }
+
+  var cs = t.closest ? t.closest('[data-clearstat]') : null;
+  if (cs) { UI.statFilter = null; renderStats(); renderPets(); return; }
 
   var vac = t.closest ? t.closest('[data-vac]') : null;
   if (vac) { gotoVacFilter(vac.getAttribute('data-vac')); return; }

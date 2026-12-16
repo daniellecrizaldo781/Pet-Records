@@ -68,6 +68,7 @@ a{color:var(--rose-d)}
 .tag.ok{background:#E7F6EF;color:var(--ok)}
 .tag.lav{background:var(--lav);color:#7A5AA8}
 .tag.grey{background:#F1E9EE;color:var(--ink2)}
+.tag.hot{background:#FFE3D0;color:#B4501C}
 
 /* ---------------- buttons ---------------- */
 .btn{
@@ -335,6 +336,8 @@ table.pretty tr.paidrow .tag.ok{background:#E4F6EC;color:#2F7F5C}
   .logo{width:32px;height:32px;flex:0 0 32px;border-radius:10px}
   .logo svg{width:18px;height:18px}
   .wrap{padding:12px 12px 70px}
+  .tnav{gap:4px;scroll-snap-type:x proximity}
+  .nav-btn{padding:6px 9px;font-size:11px;scroll-snap-align:start}
   .astat .n{font-size:22px}
   .astat .l{font-size:9.8px;letter-spacing:.3px}
   .astat{padding:10px 11px}
@@ -346,6 +349,33 @@ table.pretty tr.paidrow .tag.ok{background:#E4F6EC;color:#2F7F5C}
   .lb-card{padding:14px 12px 18px}
   .lb-head h3{font-size:16px}
 }
+/* ---------------- vaccine table + collapsed no-date group ---------------- */
+#vacTable table.vtable{width:100%}
+#vacTable .vtable th:nth-child(5){width:36%}
+.nodatewrap{margin-top:12px;border-top:1px dashed var(--line);padding-top:6px}
+.nodatewrap>summary{cursor:pointer;font-size:12px;font-weight:800;color:var(--rose-d);padding:5px 0}
+.nodatewrap>summary .muted{font-weight:600}
+.nodatewrap[open]>summary{margin-bottom:6px}
+
+/* ---------------- medical record: two columns ---------------- */
+.mrec .m-cols{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(215px,.85fr);
+  gap:16px;align-items:start;margin-top:9px}
+.mrec .m-left p{margin:0 0 7px;font-size:13px;color:var(--ink2)}
+.mrec .mk{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.5px;
+  color:var(--mauve);font-weight:800;margin-bottom:1px}
+.mrec .m-meds{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:9px}
+.mrec .m-meds .mk{width:100%;margin-bottom:3px}
+.mrec .mchip{background:#fff;border:1px solid var(--line);border-radius:999px;
+  padding:2px 9px;font-size:11.5px;font-weight:700;color:var(--ink2)}
+.mrec .m-side{background:#fff;border:1px solid var(--line);border-radius:12px;
+  padding:9px 11px;display:grid;gap:7px}
+.mrec .mrow{display:flex;justify-content:space-between;gap:10px;font-size:12px;align-items:baseline}
+.mrec .mrow span{color:var(--mauve);font-weight:800;font-size:9.8px;text-transform:uppercase;
+  letter-spacing:.4px;white-space:nowrap}
+.mrec .mrow b{text-align:right;font-weight:800}
+.mrec .mrow i{font-style:normal;color:var(--warn);font-weight:800;font-size:11px}
+@media (max-width:760px){ .mrec .m-cols{grid-template-columns:1fr;gap:10px} }
+
 /* ---------------- weight card ---------------- */
 .wstat{display:flex;gap:16px;align-items:baseline;flex-wrap:wrap;font-size:12.5px;font-weight:700;color:var(--ink2)}
 .wstat b{font-size:20px;color:var(--ink)}
