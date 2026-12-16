@@ -307,8 +307,13 @@ function addDays(iso, n) {
 
 function otherSummary() {
   var out = { savings: 0, savingsN: 0, ccMonth: 0, ccN: 0, spayMonth: 0, spayN: 0,
-              spend: 0, months: [], cats: [], spendMonths: [], thisMonth: 0, avgMonth: 0 };
-  var spendMap = {};
+              spend: 0, months: [], cats: [], spendMonths: [], thisMonth: 0, avgMonth: 0,
+              payMonths: [] };
+  var spendMap = {}, payMap = {};
+  function bucket(m) {
+    if (!payMap[m]) payMap[m] = { month: m, savings: 0, cc: 0, spay: 0, purchases: 0 };
+    return payMap[m];
+  }
   otherCats().forEach(function (c) {
     var dates = [], spend = 0, pays = [], upcoming = [], seen = {};
     c.purchases.forEach(function (p) {
@@ -330,6 +335,8 @@ function otherSummary() {
           if (!spendMap[mm]) spendMap[mm] = { month: mm, n: 0, spent: 0 };
           spendMap[mm].n += 1;
           spendMap[mm].spent += cost;
+          bucket(mm).savings += cost;
+          bucket(mm).purchases += 1;
         }
         if (k === 'Savings') { out.savings += cost; out.savingsN++; }
         if (k === 'CC') { out.ccMonth += monthlyOf(p); out.ccN++; }
@@ -338,6 +345,9 @@ function otherSummary() {
       /* every row IS a scheduled payment */
       if (p.due && (k === 'CC' || k === 'Spay')) {
         upcoming.push({ due: p.due, kind: k, amount: monthlyOf(p), yearFixed: p.yearFixed });
+        var dm = p.due.slice(0, 7);
+        if (k === 'CC') bucket(dm).cc += monthlyOf(p); else bucket(dm).spay += monthlyOf(p);
+        bucket(dm).purchases += 1;
       }
     });
     dates = dates.filter(function (v, i, a) { return a.indexOf(v) === i; }).sort();
@@ -375,6 +385,11 @@ function otherSummary() {
   out.spendMonths = Object.keys(spendMap).sort().map(function (k) { return spendMap[k]; });
   var cur = isoToday().slice(0, 7);
   out.thisMonth = spendMap[cur] ? spendMap[cur].spent : 0;
+  out.payMonths = Object.keys(payMap).sort().map(function (k) {
+    var r = payMap[k];
+    r.total = r.savings + r.cc + r.spay;
+    return r;
+  });
   out.savingsMonths = out.spendMonths.reduce(function (s, r) { return s + r.spent; }, 0);
   out.avgMonth = out.spendMonths.length ? out.savingsMonths / out.spendMonths.length : 0;
   return out;
