@@ -323,7 +323,9 @@ function otherSummary() {
         seen[key] = true;
         spend += cost;
         out.spend += cost;
-        if (p.date) {
+        /* spend-by-month counts real money out of the savings account only:
+           Maribank CC and Spay Later are scheduled payments, listed separately */
+        if (p.date && k === 'Savings') {
           var mm = p.date.slice(0, 7);
           if (!spendMap[mm]) spendMap[mm] = { month: mm, n: 0, spent: 0 };
           spendMap[mm].n += 1;
@@ -373,7 +375,8 @@ function otherSummary() {
   out.spendMonths = Object.keys(spendMap).sort().map(function (k) { return spendMap[k]; });
   var cur = isoToday().slice(0, 7);
   out.thisMonth = spendMap[cur] ? spendMap[cur].spent : 0;
-  out.avgMonth = out.spendMonths.length ? out.spend / out.spendMonths.length : 0;
+  out.savingsMonths = out.spendMonths.reduce(function (s, r) { return s + r.spent; }, 0);
+  out.avgMonth = out.spendMonths.length ? out.savingsMonths / out.spendMonths.length : 0;
   return out;
 }
 

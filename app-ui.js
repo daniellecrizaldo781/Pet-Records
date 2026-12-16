@@ -303,7 +303,7 @@ function renderOther() {
   } else {
     var h = '<table class="pretty"><thead><tr><th>Category</th><th>Last purchase</th>' +
       '<th class="n">Days since</th><th class="n">Lasts</th><th>Next expected</th>' +
-      '<th>Paid with</th><th class="n">Spent</th></tr></thead><tbody>';
+      '<th>Paid with</th><th class="n">Cost</th></tr></thead><tbody>';
     s.cats.forEach(function (c) {
       h += '<tr><td class="nowrap"><b>' + esc(c.name) + '</b></td>' +
         '<td class="nowrap">' + (c.last ? fmtDate(c.last) : '\u2014') + '</td>' +
@@ -314,7 +314,7 @@ function renderOther() {
         '<td class="nowrap muted">' + esc(c.pays.join(' / ') || '\u2014') + '</td>' +
         '<td class="n">' + money0(c.spend) + '</td></tr>';
     });
-    h += '<tr class="totalrow"><td colspan="6">All other pet expenses</td><td class="n">' +
+    h += '<tr class="totalrow"><td colspan="6">All other pet expenses (cost)</td><td class="n">' +
       money0(s.spend) + '</td></tr></tbody></table>';
     el.innerHTML = h;
   }
@@ -322,7 +322,8 @@ function renderOther() {
   var sel = document.getElementById('expOtherSpend');
   var curMonth = isoToday().slice(0, 7);
   if (!s.spendMonths.length) {
-    sel.innerHTML = '<div class="muted">No purchase date in the sheet yet.</div>';
+    sel.innerHTML = '<div class="muted">No purchase paid from Maribank Savings yet — ' +
+      'only those count as spend here.</div>';
   } else {
     var sh = '<table class="pretty"><thead><tr><th>Month</th><th class="n">Purchases</th>' +
       '<th class="n">Spent</th></tr></thead><tbody>';
@@ -335,13 +336,14 @@ function renderOther() {
         '<td class="n">' + r.n + '</td><td class="n">' + money(r.spent) + '</td></tr>';
     });
     sh += '<tr class="totalrow"><td>Total</td><td class="n">' + nTot +
-      '</td><td class="n">' + money(s.spend) + '</td></tr></tbody></table>';
+      '</td><td class="n">' + money(s.savingsMonths) + '</td></tr></tbody></table>';
     sel.innerHTML = sh;
   }
   document.getElementById('expOtherSpendNote').textContent =
-    'This month (' + monthLabel(curMonth) + '): ' + money(s.thisMonth) +
-    ' \u00b7 average ' + money(s.avgMonth) + '/month across ' + s.spendMonths.length +
-    ' month' + (s.spendMonths.length === 1 ? '' : 's') + ' with purchases.';
+    'Only purchases paid from Maribank Savings count as spend. This month (' + monthLabel(curMonth) +
+    '): ' + money(s.thisMonth) + ' \u00b7 average ' + money(s.avgMonth) + '/month across ' +
+    s.spendMonths.length + ' month' + (s.spendMonths.length === 1 ? '' : 's') +
+    '. Maribank CC and Spay Later are scheduled payments — see “What to pay each month” below.';
 
   var mel = document.getElementById('expOtherMonths');
   if (!s.months.length) {
@@ -388,7 +390,7 @@ function renderExpenses() {
   var catLabel = (UI.expCat === 'All' || isOther) ? '' : UI.expCat + ' ';
   var os = otherSummary();
   var stats = isOther ? [
-    { k: 'lav', n: money0(os.spend), l: 'Other pet spend' },
+    { k: 'lav', n: money0(os.spend), l: 'Total purchase cost' },
     { k: 'ok', n: money0(os.savings), l: 'Maribank Savings used' },
     { k: 'warn', n: money0(os.ccMonth), l: 'Maribank CC / month' },
     { k: 'bad', n: money0(os.spayMonth), l: 'Spay Later / month' }
