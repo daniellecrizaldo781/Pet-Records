@@ -307,7 +307,8 @@ function addDays(iso, n) {
 
 function otherSummary() {
   var out = { savings: 0, savingsN: 0, ccMonth: 0, ccN: 0, spayMonth: 0, spayN: 0,
-              spend: 0, months: [], cats: [] };
+              spend: 0, months: [], cats: [], spendMonths: [], thisMonth: 0, avgMonth: 0 };
+  var spendMap = {};
   otherCats().forEach(function (c) {
     var dates = [], spend = 0, pays = [], upcoming = [], seen = {};
     c.purchases.forEach(function (p) {
@@ -322,6 +323,12 @@ function otherSummary() {
         seen[key] = true;
         spend += cost;
         out.spend += cost;
+        if (p.date) {
+          var mm = p.date.slice(0, 7);
+          if (!spendMap[mm]) spendMap[mm] = { month: mm, n: 0, spent: 0 };
+          spendMap[mm].n += 1;
+          spendMap[mm].spent += cost;
+        }
         if (k === 'Savings') { out.savings += cost; out.savingsN++; }
         if (k === 'CC') { out.ccMonth += monthlyOf(p); out.ccN++; }
         if (k === 'Spay') { out.spayMonth += monthlyOf(p); out.spayN++; }
@@ -363,6 +370,10 @@ function otherSummary() {
     });
   });
   out.months = Object.keys(map).sort().map(function (k) { return map[k]; });
+  out.spendMonths = Object.keys(spendMap).sort().map(function (k) { return spendMap[k]; });
+  var cur = isoToday().slice(0, 7);
+  out.thisMonth = spendMap[cur] ? spendMap[cur].spent : 0;
+  out.avgMonth = out.spendMonths.length ? out.spend / out.spendMonths.length : 0;
   return out;
 }
 

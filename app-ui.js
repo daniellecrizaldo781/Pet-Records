@@ -319,6 +319,30 @@ function renderOther() {
     el.innerHTML = h;
   }
 
+  var sel = document.getElementById('expOtherSpend');
+  var curMonth = isoToday().slice(0, 7);
+  if (!s.spendMonths.length) {
+    sel.innerHTML = '<div class="muted">No purchase date in the sheet yet.</div>';
+  } else {
+    var sh = '<table class="pretty"><thead><tr><th>Month</th><th class="n">Purchases</th>' +
+      '<th class="n">Spent</th></tr></thead><tbody>';
+    var nTot = 0;
+    s.spendMonths.slice().reverse().forEach(function (r) {
+      var isNow = r.month === curMonth;
+      nTot += r.n;
+      sh += '<tr><td class="nowrap"><b>' + monthLabel(r.month) + '</b>' +
+        (isNow ? ' <span class="tag warn">this month</span>' : '') + '</td>' +
+        '<td class="n">' + r.n + '</td><td class="n">' + money(r.spent) + '</td></tr>';
+    });
+    sh += '<tr class="totalrow"><td>Total</td><td class="n">' + nTot +
+      '</td><td class="n">' + money(s.spend) + '</td></tr></tbody></table>';
+    sel.innerHTML = sh;
+  }
+  document.getElementById('expOtherSpendNote').textContent =
+    'This month (' + monthLabel(curMonth) + '): ' + money(s.thisMonth) +
+    ' \u00b7 average ' + money(s.avgMonth) + '/month across ' + s.spendMonths.length +
+    ' month' + (s.spendMonths.length === 1 ? '' : 's') + ' with purchases.';
+
   var mel = document.getElementById('expOtherMonths');
   if (!s.months.length) {
     mel.innerHTML = '<div class="muted">Nothing scheduled \u2014 no Maribank CC or Spay Later due dates yet.</div>';
