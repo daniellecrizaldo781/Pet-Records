@@ -61,21 +61,6 @@ a{color:var(--rose-d)}
 .astat.lav{border-top-color:var(--lav2)}.astat.lav .n{color:var(--mauve)}
 .astat.on{outline:2.5px solid var(--rose);outline-offset:1px}
 
-/* ---------------- alert box ---------------- */
-.alertbox{
-  background:linear-gradient(180deg,#fff5fa,#ffe9f3);border:1px solid var(--rose);
-  border-left:6px solid var(--bad);border-radius:14px;padding:12px 16px;margin-bottom:16px;
-  box-shadow:var(--sh);
-}
-.alertbox.none{border-left-color:var(--ok);background:linear-gradient(180deg,#F4FBF7,#EAF7F1)}
-.alertbox .ab-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
-.alertbox h4{font-size:12.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--rose-d)}
-.alertbox .ab-head .btn{margin-left:auto}
-.arow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 0;border-top:1px dashed var(--line);font-size:13.5px}
-.arow:first-of-type{border-top:0}
-.arow b{font-weight:800}
-.arow .sp{color:var(--ink2);font-weight:600;font-size:12.5px}
-
 /* ---------------- tags ---------------- */
 .tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:.3px;white-space:nowrap}
 .tag.bad{background:#FDE7EC;color:var(--bad)}
@@ -200,6 +185,54 @@ body{
 .mrec{border-radius:14px}
 .chip{border-radius:999px}
 .cardhead h3{letter-spacing:.5px}
+
+/* ---------------- big pet card (detail + print) ---------------- */
+.pcard-hero{
+  background:linear-gradient(135deg,#FFF4F9 0%,#F6ECFB 100%);
+  border:1px solid var(--line);border-top:5px solid var(--rose);border-radius:20px;
+  padding:16px 18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;
+  box-shadow:var(--sh);margin-bottom:14px;position:relative;overflow:hidden;
+}
+.pcard-hero::after{
+  content:"🐾";position:absolute;right:10px;bottom:-10px;font-size:76px;opacity:.06;line-height:1;
+}
+.pcard-hero .big-avatar{
+  width:74px;height:74px;flex:0 0 74px;border-radius:50%;display:grid;place-items:center;
+  font-size:30px;font-weight:800;color:#fff;
+  background:linear-gradient(135deg,var(--rose),var(--lav2));
+  box-shadow:0 8px 20px rgba(201,59,114,.32);
+}
+.pcard-hero .hid{min-width:0;flex:1 1 200px}
+.pcard-hero h2{font-size:22px;font-weight:800;line-height:1.15}
+.pcard-hero .hmeta{font-size:12.5px;font-weight:700;color:var(--ink2);margin-top:3px}
+.pcard-hero .htags{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.pcard-hero .hstats{margin-left:auto;display:flex;gap:18px;flex-wrap:wrap}
+.pcard-hero .hstats div{min-width:66px;text-align:right}
+.pcard-hero .hstats span{
+  display:block;font-size:9.5px;text-transform:uppercase;letter-spacing:.5px;
+  color:var(--rose-d);font-weight:800;
+}
+.pcard-hero .hstats b{font-size:16px}
+
+/* the same card, print-safe */
+.pdoc-hero{
+  display:flex;gap:14px;align-items:center;flex-wrap:wrap;
+  border:1px solid #DCC9D4;border-top:5px solid #E8578E;border-radius:14px;
+  padding:10px 12px;margin-bottom:12px;background:#FFF7FB;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;
+}
+.pdoc-avatar{
+  width:52px;height:52px;flex:0 0 52px;border-radius:50%;display:grid;place-items:center;
+  font-size:22px;font-weight:800;color:#fff;background:#E8578E;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;
+}
+.pdoc-id{min-width:0;flex:1 1 200px}
+.pdoc-id h1{font-size:19px}
+.pdoc-chips{margin:4px 0 2px;display:flex;gap:6px;flex-wrap:wrap}
+.pdoc-chip{
+  font-size:10px;font-weight:700;border:1px solid #DCC9D4;border-radius:999px;
+  padding:2px 8px;background:#fff;color:#6B4A5E;
+}
 
 /* category flavour */
 .astat.catcard .l{display:flex;align-items:center;gap:6px}

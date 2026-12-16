@@ -489,15 +489,23 @@ function printDocHtml(pet) {
   var spend = allExpenses().filter(function (x) { return x.pet === pet.name; })
     .reduce(function (s, x) { return s + x.amount; }, 0);
 
-  return '<div class="pdoc-head">' +
-      '<div><h1>' + esc(pet.name) + '</h1>' +
-      '<p class="pdoc-sub">Pet records summary \u00b7 printed ' + fmtDate(isoToday()) + '</p>' +
-      (petMetaLine(pet) ? '<p class="pdoc-sub">' + petMetaLine(pet) + '</p>' : '') + '</div>' +
+  var rg = vacInfo(pet, 'rabies'), dw = vacInfo(pet, 'deworm');
+  var chip = function (info, icon, label) {
+    return '<span class="pdoc-chip">' + icon + ' ' + esc(label) + ': ' +
+      (info.due ? fmtDate(info.due) : 'no date yet') + '</span>';
+  };
+  return '<div class="pdoc-hero">' +
+      '<div class="pdoc-avatar">' + esc(pet.name.slice(0, 1).toUpperCase()) + '</div>' +
+      '<div class="pdoc-id"><h1>' + esc(pet.name) + '</h1>' +
+        (petMetaLine(pet) ? '<p class="pdoc-sub">' + petMetaLine(pet) + '</p>' : '') +
+        '<p class="pdoc-chips">' + chip(rg, '\uD83D\uDC89', 'Anti-Rabies') +
+          chip(dw, '\uD83E\uDDF1', 'Deworm') + '</p>' +
+        '<p class="pdoc-sub">Pet records summary \u00b7 printed ' + fmtDate(isoToday()) + '</p></div>' +
       (w ? '<div class="pdoc-wt"><span>Latest weight</span><b>' + fmtKg(w.last.kg) + '</b>' +
         '<i>' + fmtDate(w.last.date) + '</i></div>' : '') +
     '</div>' +
     '<h2>Vaccines &amp; deworming</h2>' +
-    '<table class="pdoc-tbl"><thead><tr><th>Vaccine</th><th>Last recorded</th>' +
+    '<table class="pdoc-tbl"><thead><tr><th>Vaccine</th><th>Date on sheet</th>' +
     '<th>Next due</th><th>Interval</th></tr></thead><tbody>' + rows + '</tbody></table>' +
     '<h2>Medical history</h2>' +
     '<table class="pdoc-tbl"><thead><tr><th>Date</th><th>Condition</th><th>Remarks</th>' +

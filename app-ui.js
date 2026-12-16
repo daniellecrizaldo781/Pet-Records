@@ -39,41 +39,6 @@ function renderStats() {
   box.innerHTML = h;
 }
 
-function renderAlerts() {
-  var box = document.getElementById('alertbox');
-  var items = alertItems();
-  var cn = countStatus().nodate;
-  var nudge = cn ? '<div class="arow sp"><a href="#" data-vac="nodate">' + cn +
-    ' renewal' + (cn === 1 ? '' : 's') + ' still show “TBA”</a> — set a date in the Vet Record sheet ' +
-    'and the countdown starts by itself.</div>' : '';
-
-  if (!items.length) {
-    box.innerHTML =
-      '<div class="alertbox none"><div class="ab-head"><h4>✅ No vaccine renewal is due right now</h4></div>' +
-      '<div class="arow sp">Nothing overdue and nothing due in the next 30 days.</div>' + nudge + '</div>';
-    return;
-  }
-
-  var h = '<div class="alertbox"><div class="ab-head"><h4>⚠️ Renewals that need you</h4>' +
-    '<button class="btn sm primary" type="button" data-ics="alerts">📅 Add these to my calendar</button></div>';
-
-  items.slice(0, 10).forEach(function (a) {
-    h += '<div class="arow"><b>' + esc(a.pet) + '</b>' +
-      '<span class="sp">' + esc(a.label) + '</span>' +
-      statusTag({ status: a.status, days: a.days }) +
-      (a.stale ? ' <span class="tag grey">sheet not updated in over a year</span>' : '') +
-      '<span class="sp">' + fmtDate(a.due) + ' · ' + relDays(a.days) + '</span></div>';
-  });
-  if (items.length > 10) {
-    h += '<div class="arow sp">and ' + (items.length - 10) + ' more — ' +
-      '<a href="#" data-goto="vaccines">see all</a></div>';
-  }
-  h += nudge;
-  h += '<div class="arow sp" style="border-top:1px dashed var(--line)">' +
-    'Tapping the calendar button puts the 7-days-before + day-of reminders in your phone.</div></div>';
-  box.innerHTML = h;
-}
-
 function renderPets() {
   var grid = document.getElementById('ovPets');
   var q = UI.search.trim().toLowerCase();
@@ -420,11 +385,7 @@ function openPet(name) {
   var lb = document.getElementById('lb');
   document.getElementById('lbTitle').textContent = p.name;
 
-  var h = '';
-  h += '<div class="dmeta" style="margin:-4px 0 12px;font-size:12.5px;font-weight:700;color:var(--ink2)">' +
-    petMetaLine(p) + '</div>';
-  h += '<div class="astrip" style="grid-template-columns:repeat(2,minmax(0,1fr))">' +
-    vacBlockHtml(p, 'rabies', 'Anti-Rabies') + vacBlockHtml(p, 'deworm', 'Deworm') + '</div>';
+  var h = petHeroHtml(p);
 
   h += weightCardHtml(p);
 
@@ -487,6 +448,31 @@ function openPet(name) {
   document.getElementById('lbBody').innerHTML = h;
   lb.classList.add('show');
   document.body.style.overflow = 'hidden';
+}
+
+function petHeroHtml(p) {
+  var r = vacInfo(p, 'rabies'), w = vacInfo(p, 'deworm'), ws = weightSummary(p);
+  var spend = allExpenses().filter(function (x) { return x.pet === p.name; })
+    .reduce(function (s, x) { return s + x.amount; }, 0);
+  var tag = function (info, icon, label) {
+    var cls = info.status === 'overdue' ? 'bad' : info.status === 'soon' ? 'warn'
+            : info.status === 'nodate' ? 'grey' : 'lav';
+    return '<span class="tag ' + cls + '">' + icon + ' ' + label + ': ' +
+      (info.due ? shortDate(info.due) + ' (' + relDays(info.days) + ')' : 'no date yet') + '</span>';
+  };
+  return '<div class="pcard-hero">' +
+    '<div class="big-avatar">' + esc(p.name.slice(0, 1).toUpperCase()) + '</div>' +
+    '<div class="hid">' +
+      '<h2>' + esc(p.name) + '</h2>' +
+      '<div class="hmeta">' + petMetaLine(p) + '</div>' +
+      '<div class="htags">' + tag(r, '\uD83D\uDC89', 'Anti-Rabies') + tag(w, '\uD83E\uDDF1', 'Deworm') + '</div>' +
+    '</div>' +
+    '<div class="hstats">' +
+      (ws ? '<div><span>Weight</span><b>' + fmtKg(ws.last.kg) + '</b></div>' : '') +
+      '<div><span>Medical</span><b>' + (p.medical || []).length + '</b></div>' +
+      '<div><span>Vet spend</span><b>' + money0(spend) + '</b></div>' +
+    '</div>' +
+  '</div>';
 }
 
 function weightSpark(pts) {
@@ -566,7 +552,6 @@ function closeLb() {
 /* ================= render + events ================= */
 function render() {
   renderStats();
-  renderAlerts();
   renderPets();
   renderOverviewExp();
   renderVacTabs();
