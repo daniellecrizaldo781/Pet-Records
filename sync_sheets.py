@@ -537,9 +537,9 @@ def given_and_next(events, months):
     given = past[-1]["date"] if past else None
     if future:
         return given, future[0]["date"], "sheet"
-    if given:
-        return given, _add_months(given, months), "interval"
-    return None, dated[0]["date"], "sheet"
+    # nothing ahead on the sheet -> never invent a date; the dashboard shows
+    # "No date set" until one is written there
+    return given, None, "none"
 
 
 def build_ics(payload):
@@ -551,11 +551,13 @@ def build_ics(payload):
         for kind, label in (("rabies", "Anti-Rabies"), ("deworm", "Deworm")):
             due = p[kind].get("nextDue")
             if due:
+                est = p[kind].get("source") == "interval"
                 items.append({
                     "uid": "%s-%s@petrecords" % (slug, kind),
                     "due": due,
-                    "title": "%s - %s renewal" % (p["name"], label),
-                    "desc": "%s renewal for %s (from the Pet Records sheet)." % (label, p["name"]),
+                    "title": "%s - %s renewal%s" % (p["name"], label, " (estimated)" if est else ""),
+                    "desc": ("%s renewal for %s - estimated from the last dose + the usual interval, not a date on your sheet."
+                             if est else "%s renewal for %s (from the Pet Records sheet).") % (label, p["name"]),
                 })
         for i, m in enumerate(p["medical"]):
             if not m.get("followUp"):

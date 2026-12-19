@@ -69,6 +69,7 @@ a{color:var(--rose-d)}
 .tag.lav{background:var(--lav);color:#7A5AA8}
 .tag.grey{background:#F1E9EE;color:var(--ink2)}
 .tag.hot{background:#FFE3D0;color:#B4501C}
+.tag.est{background:#F4EEF6;color:#8B6E96;border:1px dashed #D7C4DF}
 
 /* ---------------- buttons ---------------- */
 .btn{

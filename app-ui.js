@@ -100,9 +100,9 @@ function renderPets() {
       '<h3>' + esc(p.name) + '</h3></span>' +
       '<span class="pmeta">' + petMetaLine(p) + '</span>' +
       '<span class="cl"><span class="k">Rabies</span>' +
-        (r.due ? fmtDate(r.due) : '\u2014') + statusTag(r) + '</span>' +
+        (r.due ? (r.source === 'interval' ? '\u2248 ' : '') + fmtDate(r.due) : '\u2014') + statusTag(r) + '</span>' +
       '<span class="cl"><span class="k">Deworm</span>' +
-        (d.due ? fmtDate(d.due) : '\u2014') + statusTag(d) + '</span>' +
+        (d.due ? (d.source === 'interval' ? '\u2248 ' : '') + fmtDate(d.due) : '\u2014') + statusTag(d) + '</span>' +
       '<span class="cfoot"><span>\uD83E\uDE7A ' + (p.medical || []).length + ' medical</span>' +
         (ws ? '<span>\u2696 ' + fmtKg(ws.last.kg) + '</span>' : '') +
         '<span>\uD83D\uDCB8 ' + money0(exp[p.name] || 0) + '</span></span>' +
@@ -170,7 +170,7 @@ function vacRowHtml(r) {
       + i.months + ' mo</span>' : '';
   return '<tr><td class="nowrap"><b>' + esc(r.pet) + '</b></td>' +
     '<td class="nowrap">' + (i.given ? fmtDate(i.given) : '\u2014') + '</td>' +
-    '<td class="nowrap">' + (i.due ? fmtDate(i.due) : '\u2014') + auto + '</td>' +
+    '<td class="nowrap">' + (i.due ? (i.source === 'interval' ? '\u2248 ' : '') + fmtDate(i.due) : '\u2014') + auto + '</td>' +
     '<td>' + statusTag(i) +
       (i.stale ? ' <span class="tag grey" title="newest date on the sheet is over a year old">check the sheet</span>' : '') +
       '</td>' +
@@ -214,15 +214,36 @@ function renderVacTable() {
 }
 
 /* ================= MEDICAL ================= */
+function splitMeds(s) {
+  return String(s || '')
+    .replace(/\s+and\s+/gi, ',')       /* "and Thrombocare" -> "Thrombocare" */
+    .replace(/\s*&\s*/g, ',')
+    .split(/[,;]+/)
+    .map(function (x) { return x.replace(/^[\s,.\-\u2022]+|[\s.]+$/g, '').trim(); })
+    .filter(function (x) { return x && !/^(and|of|the)$/i.test(x); });
+}
+
+/* the sheet is free text: everything after the word Medication is a medication,
+   on that line and on any line that follows it */
 function medParts(m) {
   var lines = String(m.remarks || '').split(/\n+/).map(function (s) { return s.trim(); })
     .filter(function (s) { return s; });
-  var out = { fields: [], text: [] };
+  var out = { fields: [], text: [], meds: [] };
+  var inMeds = false;
   lines.forEach(function (l) {
     var mm = l.match(/^([^:]{2,30}):\s*(.+)$/);
-    if (mm) out.fields.push({ k: mm[1].trim(), v: mm[2].trim() });
+    if (mm) {
+      if (/^medication/i.test(mm[1].trim())) { inMeds = true; out.meds.push(mm[2]); return; }
+      inMeds = false;
+      out.fields.push({ k: mm[1].trim(), v: mm[2].trim() });
+      return;
+    }
+    var bare = l.match(/^medications?\b[\s:\-\u2013]*(.*)$/i);
+    if (bare) { inMeds = true; if (bare[1]) out.meds.push(bare[1]); return; }
+    if (inMeds) out.meds.push(l);
     else out.text.push(l);
   });
+  out.meds = splitMeds(out.meds.join(','));
   return out;
 }
 
@@ -232,12 +253,10 @@ function medRecHtml(m) {
   var parts = medParts(m);
   var meds = [], side = [], body = [];
 
+  meds = parts.meds;
   parts.fields.forEach(function (f) {
     var k = f.k.toLowerCase();
-    if (k.indexOf('medication') === 0) {
-      meds = f.v.split(/,\s*|\s+and\s+/i).map(function (s) { return s.trim(); })
-        .filter(function (s) { return s; });
-    } else if (k.indexOf('weight') === 0) {
+    if (k.indexOf('weight') === 0) {
       side.push({ k: 'Weight', v: f.v });
     } else {
       body.push(f);
@@ -693,7 +712,7 @@ function petHeroHtml(p) {
     var cls = info.status === 'overdue' ? 'bad' : info.status === 'soon' ? 'warn'
             : info.status === 'nodate' ? 'grey' : 'lav';
     return '<span class="tag ' + cls + '">' + icon + ' ' + label + ': ' +
-      (info.due ? shortDate(info.due) + ' (' + relDays(info.days) + ')' : 'no date yet') + '</span>';
+      (info.due ? (info.source === 'interval' ? '\u2248 ' : '') + shortDate(info.due) + ' (' + relDays(info.days) + ')' : 'no date yet') + '</span>';
   };
   return '<div class="pcard-hero">' +
     '<div class="big-avatar">' + esc(p.name.slice(0, 1).toUpperCase()) + '</div>' +
@@ -775,7 +794,7 @@ function vacBlockHtml(p, kind, label) {
     (i.status === 'overdue' ? 'var(--bad)' : i.status === 'soon' ? 'var(--warn)' : 'var(--rose)') + '">' +
     '<span class="n" style="font-size:16px">' + esc(label) + '</span>' +
     '<span class="l" style="text-transform:none;letter-spacing:0">' +
-    (i.due ? fmtDate(i.due) + ' · ' + relDays(i.days) : 'no date set') + '</span>' +
+    (i.due ? (i.source === 'interval' ? '\u2248 ' : '') + fmtDate(i.due) + ' \u00b7 ' + relDays(i.days) : 'no date set') + '</span>' +
     '<span style="margin-top:4px">' + statusTag(i) + '</span></div>';
 }
 

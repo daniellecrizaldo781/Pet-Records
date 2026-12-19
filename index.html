@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Pet Records">
-<link rel="stylesheet" href="styles.css?v=13">
+<link rel="stylesheet" href="styles.css?v=14">
 </head>
 <body>
 
@@ -75,7 +75,7 @@
         <button class="btn sm" type="button" data-ics="kind">📅 Add these dates to calendar</button>
       </div>
       <div class="tscroll" id="vacTable"></div>
-      <div class="legend" id="vacLegend"><b>Given</b> = the last shot that already happened. <b>Next due</b> = the next date written in the sheet, or — when none is written — the given date plus the interval (<b>anti-rabies 12 months, deworm 6 months</b>, set in <code>sync_sheets.py</code> → <code>INTERVALS</code>). Sorted by soonest first.</div>
+      <div class="legend" id="vacLegend"><b>Given</b> = the last dose that already happened. <b>Next due</b> = the date written on your sheet — the dashboard never invents one, so a pet with nothing ahead on the sheet shows <b>No date set</b>. Soonest first.</div>
     </div>
   </section>
 
@@ -162,7 +162,7 @@
 <div id="printDoc" aria-hidden="true"></div>
 
 <script src="data.js?v=202612191502"></script>
-<script src="app-core.js?v=14"></script>
-<script src="app-ui.js?v=23"></script>
+<script src="app-core.js?v=15"></script>
+<script src="app-ui.js?v=24"></script>
 </body>
 </html>

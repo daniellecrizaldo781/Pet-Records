@@ -165,15 +165,24 @@ var STATUS_META = {
 function statusTag(info) {
   var m = STATUS_META[info.status] || STATUS_META.nodate;
   var txt = m.label;
+  /* a date this dashboard worked out itself (last dose + interval) must never
+     look like something written on the sheet */
+  var est = info.source === 'interval' && info.due;
   if (info.status === 'soon') {
     txt = 'Due ' + relDays(info.days);
     if (info.days <= 7) m = { tag: 'hot', label: 'Due soon' };  /* one week = orange */
   }
-  if (info.status === 'overdue') txt = 'Overdue ' + Math.abs(info.days) + 'd';
-  return '<span class="tag ' + m.tag + '">' + esc(txt) + '</span>';
+  if (info.status === 'overdue') {
+    txt = 'Overdue ' + Math.abs(info.days) + 'd';
+  } else if (est && info.status === 'ok') {
+    m = { tag: 'est', label: 'Estimated' };
+    txt = 'Estimated';
+  }
+  if (est) txt = '\u2248 ' + txt;
+  var tip = est ? ' title="Not on your sheet \u2014 worked out from the last dose + the usual interval"' : '';
+  return '<span class="tag ' + m.tag + '"' + tip + '>' + esc(txt) + '</span>';
 }
 
-/* one row per pet x vaccine */
 function allVacRows() {
   var rows = [];
   PETS.forEach(function (p) {
