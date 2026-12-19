@@ -30,6 +30,7 @@ function gotoVacFilter(f) {
 /* ================= OVERVIEW ================= */
 function renderStats() {
   var c = countStatus(), box = document.getElementById('astrip');
+  if (!box) return;
   var cards = [
     { k: 'bad', n: c.overdue, l: 'Overdue renewals', f: 'overdue' },
     { k: 'warn', n: c.soon, l: 'Due in 30 days', f: 'soon' },
@@ -113,6 +114,7 @@ function renderPets() {
 
 function renderOverviewExp() {
   var t = expTotals(), box = document.getElementById('ovExp');
+  if (!box) return;
   if (!t.list.length) {
     box.innerHTML = '<div class="muted">No cost has been entered in the sheet yet — ' +
       'fill a “Cost” cell in the Vet Record tab and it shows up here.</div>';
