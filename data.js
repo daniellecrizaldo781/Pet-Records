@@ -1,5 +1,5 @@
 window.PET_DATA = {
- "generated": "19 Dec 2026, 07:22 AM",
+ "generated": "19 Dec 2026, 10:28 AM",
  "sheetId": "13s3Vc3y6WVp9-6krtCtCNq7EcFEjV2sBK78Nm0qfeOc",
  "tab": "Vet Record",
  "blocks": [
@@ -447,9 +447,9 @@ window.PET_DATA = {
      }
     ],
     "undated": false,
-    "given": "2026-12-03",
-    "nextDue": "2026-12-19",
-    "source": "sheet"
+    "given": "2026-12-19",
+    "nextDue": "2027-06-19",
+    "source": "interval"
    },
    "medical": [],
    "birthday": "2026-10-24",
@@ -495,9 +495,9 @@ window.PET_DATA = {
      }
     ],
     "undated": false,
-    "given": "2026-12-03",
-    "nextDue": "2026-12-19",
-    "source": "sheet"
+    "given": "2026-12-19",
+    "nextDue": "2027-06-19",
+    "source": "interval"
    },
    "medical": [],
    "birthday": "2026-10-24",
@@ -543,9 +543,9 @@ window.PET_DATA = {
      }
     ],
     "undated": false,
-    "given": "2026-12-03",
-    "nextDue": "2026-12-19",
-    "source": "sheet"
+    "given": "2026-12-19",
+    "nextDue": "2027-06-19",
+    "source": "interval"
    },
    "medical": [],
    "birthday": "2026-10-24",
@@ -591,9 +591,9 @@ window.PET_DATA = {
      }
     ],
     "undated": false,
-    "given": "2026-12-03",
-    "nextDue": "2026-12-19",
-    "source": "sheet"
+    "given": "2026-12-19",
+    "nextDue": "2027-06-19",
+    "source": "interval"
    },
    "medical": [],
    "birthday": "2026-10-24",
@@ -639,9 +639,9 @@ window.PET_DATA = {
      }
     ],
     "undated": false,
-    "given": "2026-12-03",
-    "nextDue": "2026-12-19",
-    "source": "sheet"
+    "given": "2026-12-19",
+    "nextDue": "2027-06-19",
+    "source": "interval"
    },
    "medical": [],
    "birthday": "2026-10-24",
@@ -687,9 +687,9 @@ window.PET_DATA = {
      }
     ],
     "undated": false,
-    "given": "2026-12-03",
-    "nextDue": "2026-12-19",
-    "source": "sheet"
+    "given": "2026-12-19",
+    "nextDue": "2027-06-19",
+    "source": "interval"
    },
    "medical": [],
    "birthday": "2026-10-24",
@@ -735,9 +735,9 @@ window.PET_DATA = {
      }
     ],
     "undated": false,
-    "given": "2026-12-03",
-    "nextDue": "2026-12-19",
-    "source": "sheet"
+    "given": "2026-12-19",
+    "nextDue": "2027-06-19",
+    "source": "interval"
    },
    "medical": [],
    "birthday": "2026-10-24",
@@ -783,9 +783,9 @@ window.PET_DATA = {
      }
     ],
     "undated": false,
-    "given": "2026-12-03",
-    "nextDue": "2026-12-19",
-    "source": "sheet"
+    "given": "2026-12-19",
+    "nextDue": "2027-06-19",
+    "source": "interval"
    },
    "medical": [],
    "birthday": "2026-10-24",
