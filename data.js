@@ -1,5 +1,5 @@
 window.PET_DATA = {
- "generated": "19 Dec 2026, 10:55 PM",
+ "generated": "19 Dec 2026, 10:58 PM",
  "sheetId": "13s3Vc3y6WVp9-6krtCtCNq7EcFEjV2sBK78Nm0qfeOc",
  "tab": "Vet Record",
  "blocks": [
@@ -461,7 +461,7 @@ window.PET_DATA = {
    "medical": [
     {
      "condition": "FCOV Positive",
-     "remarks": "Weight: 400g\nMedical Treatment: One week antibiotic with supplement. \nMedication: Black Armour twice a day .3ml for 30 days\nAmpicillin twice a day .1ml for 7days \nDextrose Powder 200ml Daily",
+     "remarks": "Weight: 400g\nMedical Treatment: One week antibiotic with supplement. \nMedication: Black Armour twice a day .3ml for 30 days\nMedication: Ampicillin twice a day .1ml for 7days \nMedication: Dextrose Powder 200ml Daily",
      "cost": 4400.0,
      "date": "2026-12-17",
      "dateText": "17-Dec-2026",
@@ -494,7 +494,27 @@ window.PET_DATA = {
        false
       ],
       [
-       "Black Armour twice a day .3ml for 30 days\nAmpicillin twice a day .1ml for 7days \nDextrose Powder 200ml Daily",
+       "Black Armour twice a day .3ml for 30 days\n",
+       false,
+       false
+      ],
+      [
+       "Medication:",
+       true,
+       false
+      ],
+      [
+       " Ampicillin twice a day .1ml for 7days \n",
+       false,
+       false
+      ],
+      [
+       "Medication:",
+       true,
+       false
+      ],
+      [
+       " Dextrose Powder 200ml Daily",
        false,
        false
       ]
@@ -568,7 +588,7 @@ window.PET_DATA = {
    "medical": [
     {
      "condition": "FCOV Positive",
-     "remarks": "Weight: 400g\nMedical Treatment: One week antibiotic with supplement. \nMedication: Black Armour twice a day .3ml for 30 days\nAmpicillin twice a day .1ml for 7days \nDextrose Powder 200ml Daily",
+     "remarks": "Weight: 400g\nMedical Treatment: One week antibiotic with supplement. \nMedication: Black Armour twice a day .3ml for 30 days\nMedication: Ampicillin twice a day .1ml for 7days \nMedication: Dextrose Powder 200ml Daily",
      "cost": 4400.0,
      "date": "2026-12-17",
      "dateText": "17-Dec-2026",
@@ -601,7 +621,27 @@ window.PET_DATA = {
        false
       ],
       [
-       "Black Armour twice a day .3ml for 30 days\nAmpicillin twice a day .1ml for 7days \nDextrose Powder 200ml Daily",
+       "Black Armour twice a day .3ml for 30 days\n",
+       false,
+       false
+      ],
+      [
+       "Medication:",
+       true,
+       false
+      ],
+      [
+       " Ampicillin twice a day .1ml for 7days \n",
+       false,
+       false
+      ],
+      [
+       "Medication:",
+       true,
+       false
+      ],
+      [
+       " Dextrose Powder 200ml Daily",
        false,
        false
       ]
@@ -675,7 +715,7 @@ window.PET_DATA = {
    "medical": [
     {
      "condition": "FCOV Positive",
-     "remarks": "Weight: 400g\nMedical Treatment: One week antibiotic with supplement. \nMedication: Black Armour twice a day .3ml for 30 days\nAmpicillin twice a day .1ml for 7days \nDextrose Powder 200ml Daily",
+     "remarks": "Weight: 400g\nMedical Treatment: One week antibiotic with supplement. \nMedication: Black Armour twice a day .3ml for 30 days\nMedication: Ampicillin twice a day .1ml for 7days \nMedication: Dextrose Powder 200ml Daily",
      "cost": 4400.0,
      "date": "2026-12-17",
      "dateText": "17-Dec-2026",
@@ -708,7 +748,27 @@ window.PET_DATA = {
        false
       ],
       [
-       "Black Armour twice a day .3ml for 30 days\nAmpicillin twice a day .1ml for 7days \nDextrose Powder 200ml Daily",
+       "Black Armour twice a day .3ml for 30 days\n",
+       false,
+       false
+      ],
+      [
+       "Medication:",
+       true,
+       false
+      ],
+      [
+       " Ampicillin twice a day .1ml for 7days \n",
+       false,
+       false
+      ],
+      [
+       "Medication:",
+       true,
+       false
+      ],
+      [
+       " Dextrose Powder 200ml Daily",
        false,
        false
       ]
@@ -782,7 +842,7 @@ window.PET_DATA = {
    "medical": [
     {
      "condition": "FCOV Positive",
-     "remarks": "Weight: 600g\nMedical Treatment: One week antibiotic with supplement. \nMedication: Black Armour twice a day .3ml for 30 days\nAmpicillin twice a day .1ml for 7days \nDextrose Powder 200ml Daily",
+     "remarks": "Weight: 600g\nMedical Treatment: One week antibiotic with supplement. \nMedication: Black Armour twice a day .3ml for 30 days\nMedication: Ampicillin twice a day .1ml for 7days \nMedication: Dextrose Powder 200ml Daily",
      "cost": 4400.0,
      "date": "2026-12-17",
      "dateText": "17-Dec-2026",
@@ -815,7 +875,27 @@ window.PET_DATA = {
        false
       ],
       [
-       "Black Armour twice a day .3ml for 30 days\nAmpicillin twice a day .1ml for 7days \nDextrose Powder 200ml Daily",
+       "Black Armour twice a day .3ml for 30 days\n",
+       false,
+       false
+      ],
+      [
+       "Medication:",
+       true,
+       false
+      ],
+      [
+       " Ampicillin twice a day .1ml for 7days \n",
+       false,
+       false
+      ],
+      [
+       "Medication:",
+       true,
+       false
+      ],
+      [
+       " Dextrose Powder 200ml Daily",
        false,
        false
       ]
@@ -889,7 +969,7 @@ window.PET_DATA = {
    "medical": [
     {
      "condition": "FCOV Positive",
-     "remarks": "Weight: 600g\nMedical Treatment: One week antibiotic with supplement. \nMedication: Black Armour twice a day .3ml for 30 days\nAmpicillin twice a day .1ml for 7days \nDextrose Powder 200ml Daily",
+     "remarks": "Weight: 600g\nMedical Treatment: One week antibiotic with supplement. \nMedication: Black Armour twice a day .3ml for 30 days\nMedication: Ampicillin twice a day .1ml for 7days \nMedication: Dextrose Powder 200ml Daily",
      "cost": 4400.0,
      "date": "2026-12-17",
      "dateText": "17-Dec-2026",
@@ -922,7 +1002,27 @@ window.PET_DATA = {
        false
       ],
       [
-       "Black Armour twice a day .3ml for 30 days\nAmpicillin twice a day .1ml for 7days \nDextrose Powder 200ml Daily",
+       "Black Armour twice a day .3ml for 30 days\n",
+       false,
+       false
+      ],
+      [
+       "Medication:",
+       true,
+       false
+      ],
+      [
+       " Ampicillin twice a day .1ml for 7days \n",
+       false,
+       false
+      ],
+      [
+       "Medication:",
+       true,
+       false
+      ],
+      [
+       " Dextrose Powder 200ml Daily",
        false,
        false
       ]
@@ -996,7 +1096,7 @@ window.PET_DATA = {
    "medical": [
     {
      "condition": "FCOV Positive",
-     "remarks": "Weight: 600g\nMedical Treatment: One week antibiotic with supplement. \nMedication: Black Armour twice a day .3ml for 30 days\nAmpicillin twice a day .1ml for 7days \nDextrose Powder 200ml Daily",
+     "remarks": "Weight: 600g\nMedical Treatment: One week antibiotic with supplement. \nMedication: Black Armour twice a day .3ml for 30 days\nMedication: Ampicillin twice a day .1ml for 7days \nMedication: Dextrose Powder 200ml Daily",
      "cost": 4400.0,
      "date": "2026-12-17",
      "dateText": "17-Dec-2026",
@@ -1029,7 +1129,27 @@ window.PET_DATA = {
        false
       ],
       [
-       "Black Armour twice a day .3ml for 30 days\nAmpicillin twice a day .1ml for 7days \nDextrose Powder 200ml Daily",
+       "Black Armour twice a day .3ml for 30 days\n",
+       false,
+       false
+      ],
+      [
+       "Medication:",
+       true,
+       false
+      ],
+      [
+       " Ampicillin twice a day .1ml for 7days \n",
+       false,
+       false
+      ],
+      [
+       "Medication:",
+       true,
+       false
+      ],
+      [
+       " Dextrose Powder 200ml Daily",
        false,
        false
       ]
@@ -1103,7 +1223,7 @@ window.PET_DATA = {
    "medical": [
     {
      "condition": "FCOV Positive",
-     "remarks": "Weight: 800g\nMedical Treatment: One week antibiotic with supplement. \nMedication: Black Armour twice a day .3ml for 30 days\nAmpicillin twice a day .1ml for 7days \nDextrose Powder 200ml Daily",
+     "remarks": "Weight: 800g\nMedical Treatment: One week antibiotic with supplement. \nMedication: Black Armour twice a day .3ml for 30 days\nMedication: Ampicillin twice a day .1ml for 7days \nMedication: Dextrose Powder 200ml Daily",
      "cost": 4400.0,
      "date": "2026-12-17",
      "dateText": "17-Dec-2026",
@@ -1111,12 +1231,12 @@ window.PET_DATA = {
      "followUpText": "31-Dec-2026",
      "remarksRich": [
       [
-       "Weight: ",
+       "Weight: 8",
        true,
        false
       ],
       [
-       "800g\n",
+       "00g\n",
        false,
        false
       ],
@@ -1136,7 +1256,27 @@ window.PET_DATA = {
        false
       ],
       [
-       "Black Armour twice a day .3ml for 30 days\nAmpicillin twice a day .1ml for 7days \nDextrose Powder 200ml Daily",
+       "Black Armour twice a day .3ml for 30 days\n",
+       false,
+       false
+      ],
+      [
+       "Medication:",
+       true,
+       false
+      ],
+      [
+       " Ampicillin twice a day .1ml for 7days \n",
+       false,
+       false
+      ],
+      [
+       "Medication:",
+       true,
+       false
+      ],
+      [
+       " Dextrose Powder 200ml Daily",
        false,
        false
       ]
@@ -1210,7 +1350,7 @@ window.PET_DATA = {
    "medical": [
     {
      "condition": "FCOV Positive",
-     "remarks": "Weight: 600g\nMedical Treatment: One week antibiotic with supplement. \nMedication: Black Armour twice a day .3ml for 30 days\nAmpicillin twice a day .1ml for 7days \nDextrose Powder 200ml Daily",
+     "remarks": "Weight: 600g\nMedical Treatment: One week antibiotic with supplement. \nMedication: Black Armour twice a day .3ml for 30 days\nMedication: Ampicillin twice a day .1ml for 7days \nMedication: Dextrose Powder 200ml Daily",
      "cost": 4400.0,
      "date": "2026-12-17",
      "dateText": "17-Dec-2026",
@@ -1243,7 +1383,27 @@ window.PET_DATA = {
        false
       ],
       [
-       "Black Armour twice a day .3ml for 30 days\nAmpicillin twice a day .1ml for 7days \nDextrose Powder 200ml Daily",
+       "Black Armour twice a day .3ml for 30 days\n",
+       false,
+       false
+      ],
+      [
+       "Medication:",
+       true,
+       false
+      ],
+      [
+       " Ampicillin twice a day .1ml for 7days \n",
+       false,
+       false
+      ],
+      [
+       "Medication:",
+       true,
+       false
+      ],
+      [
+       " Dextrose Powder 200ml Daily",
        false,
        false
       ]
