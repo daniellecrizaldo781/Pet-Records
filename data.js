@@ -1,5 +1,5 @@
 window.PET_DATA = {
- "generated": "19 Dec 2026, 10:28 PM",
+ "generated": "19 Dec 2026, 10:55 PM",
  "sheetId": "13s3Vc3y6WVp9-6krtCtCNq7EcFEjV2sBK78Nm0qfeOc",
  "tab": "Vet Record",
  "blocks": [
@@ -440,18 +440,67 @@ window.PET_DATA = {
       ]
      },
      {
-      "date": "2026-12-19",
-      "dateText": "19-Dec-2026",
-      "remarks": "",
-      "cost": null
+      "date": "2026-12-17",
+      "dateText": "17-Dec-2026",
+      "remarks": "Weight: 400g",
+      "cost": 200.0,
+      "remarksRich": [
+       [
+        "Weight: 400g",
+        true,
+        false
+       ]
+      ]
      }
     ],
     "undated": false,
-    "given": "2026-12-19",
-    "nextDue": "2027-06-19",
+    "given": "2026-12-17",
+    "nextDue": "2027-06-17",
     "source": "interval"
    },
-   "medical": [],
+   "medical": [
+    {
+     "condition": "FCOV Positive",
+     "remarks": "Weight: 400g\nMedical Treatment: One week antibiotic with supplement. \nMedication: Black Armour twice a day .3ml for 30 days\nAmpicillin twice a day .1ml for 7days \nDextrose Powder 200ml Daily",
+     "cost": 4400.0,
+     "date": "2026-12-17",
+     "dateText": "17-Dec-2026",
+     "followUp": "2026-12-31",
+     "followUpText": "31-Dec-2026",
+     "remarksRich": [
+      [
+       "Weight: ",
+       true,
+       false
+      ],
+      [
+       "400g\n",
+       false,
+       false
+      ],
+      [
+       "Medical Treatment: ",
+       true,
+       false
+      ],
+      [
+       "One week antibiotic with supplement. \n",
+       false,
+       false
+      ],
+      [
+       "Medication: ",
+       true,
+       false
+      ],
+      [
+       "Black Armour twice a day .3ml for 30 days\nAmpicillin twice a day .1ml for 7days \nDextrose Powder 200ml Daily",
+       false,
+       false
+      ]
+     ]
+    }
+   ],
    "birthday": "2026-10-24",
    "birthdayText": "24-Oct-2026",
    "gender": "Female",
@@ -460,6 +509,16 @@ window.PET_DATA = {
      "date": "2026-12-03",
      "kg": 0.3,
      "text": "Weight: 300g"
+    },
+    {
+     "date": "2026-12-17",
+     "kg": 0.4,
+     "text": "Weight: 400g"
+    },
+    {
+     "date": "2026-12-17",
+     "kg": 0.4,
+     "text": "Weight: 400g"
     }
    ]
   },
@@ -488,18 +547,67 @@ window.PET_DATA = {
       ]
      },
      {
-      "date": "2026-12-19",
-      "dateText": "19-Dec-2026",
-      "remarks": "",
-      "cost": null
+      "date": "2026-12-17",
+      "dateText": "17-Dec-2026",
+      "remarks": "Weight: 400g",
+      "cost": 200.0,
+      "remarksRich": [
+       [
+        "Weight: 400g",
+        true,
+        false
+       ]
+      ]
      }
     ],
     "undated": false,
-    "given": "2026-12-19",
-    "nextDue": "2027-06-19",
+    "given": "2026-12-17",
+    "nextDue": "2027-06-17",
     "source": "interval"
    },
-   "medical": [],
+   "medical": [
+    {
+     "condition": "FCOV Positive",
+     "remarks": "Weight: 400g\nMedical Treatment: One week antibiotic with supplement. \nMedication: Black Armour twice a day .3ml for 30 days\nAmpicillin twice a day .1ml for 7days \nDextrose Powder 200ml Daily",
+     "cost": 4400.0,
+     "date": "2026-12-17",
+     "dateText": "17-Dec-2026",
+     "followUp": "2026-12-31",
+     "followUpText": "31-Dec-2026",
+     "remarksRich": [
+      [
+       "Weight: ",
+       true,
+       false
+      ],
+      [
+       "400g\n",
+       false,
+       false
+      ],
+      [
+       "Medical Treatment: ",
+       true,
+       false
+      ],
+      [
+       "One week antibiotic with supplement. \n",
+       false,
+       false
+      ],
+      [
+       "Medication: ",
+       true,
+       false
+      ],
+      [
+       "Black Armour twice a day .3ml for 30 days\nAmpicillin twice a day .1ml for 7days \nDextrose Powder 200ml Daily",
+       false,
+       false
+      ]
+     ]
+    }
+   ],
    "birthday": "2026-10-24",
    "birthdayText": "24-Oct-2026",
    "gender": "Female",
@@ -508,6 +616,16 @@ window.PET_DATA = {
      "date": "2026-12-03",
      "kg": 0.3,
      "text": "Weight: 300g"
+    },
+    {
+     "date": "2026-12-17",
+     "kg": 0.4,
+     "text": "Weight: 400g"
+    },
+    {
+     "date": "2026-12-17",
+     "kg": 0.4,
+     "text": "Weight: 400g"
     }
    ]
   },
@@ -536,18 +654,67 @@ window.PET_DATA = {
       ]
      },
      {
-      "date": "2026-12-19",
-      "dateText": "19-Dec-2026",
-      "remarks": "",
-      "cost": null
+      "date": "2026-12-17",
+      "dateText": "17-Dec-2026",
+      "remarks": "Weight: 400g",
+      "cost": 200.0,
+      "remarksRich": [
+       [
+        "Weight: 400g",
+        true,
+        false
+       ]
+      ]
      }
     ],
     "undated": false,
-    "given": "2026-12-19",
-    "nextDue": "2027-06-19",
+    "given": "2026-12-17",
+    "nextDue": "2027-06-17",
     "source": "interval"
    },
-   "medical": [],
+   "medical": [
+    {
+     "condition": "FCOV Positive",
+     "remarks": "Weight: 400g\nMedical Treatment: One week antibiotic with supplement. \nMedication: Black Armour twice a day .3ml for 30 days\nAmpicillin twice a day .1ml for 7days \nDextrose Powder 200ml Daily",
+     "cost": 4400.0,
+     "date": "2026-12-17",
+     "dateText": "17-Dec-2026",
+     "followUp": "2026-12-31",
+     "followUpText": "31-Dec-2026",
+     "remarksRich": [
+      [
+       "Weight: ",
+       true,
+       false
+      ],
+      [
+       "400g\n",
+       false,
+       false
+      ],
+      [
+       "Medical Treatment: ",
+       true,
+       false
+      ],
+      [
+       "One week antibiotic with supplement. \n",
+       false,
+       false
+      ],
+      [
+       "Medication: ",
+       true,
+       false
+      ],
+      [
+       "Black Armour twice a day .3ml for 30 days\nAmpicillin twice a day .1ml for 7days \nDextrose Powder 200ml Daily",
+       false,
+       false
+      ]
+     ]
+    }
+   ],
    "birthday": "2026-10-24",
    "birthdayText": "24-Oct-2026",
    "gender": "Male",
@@ -556,6 +723,16 @@ window.PET_DATA = {
      "date": "2026-12-03",
      "kg": 0.5,
      "text": "Weight: 500g"
+    },
+    {
+     "date": "2026-12-17",
+     "kg": 0.4,
+     "text": "Weight: 400g"
+    },
+    {
+     "date": "2026-12-17",
+     "kg": 0.4,
+     "text": "Weight: 400g"
     }
    ]
   },
@@ -584,18 +761,67 @@ window.PET_DATA = {
       ]
      },
      {
-      "date": "2026-12-19",
-      "dateText": "19-Dec-2026",
-      "remarks": "",
-      "cost": null
+      "date": "2026-12-17",
+      "dateText": "17-Dec-2026",
+      "remarks": "Weight: 600g",
+      "cost": 200.0,
+      "remarksRich": [
+       [
+        "Weight: 600g",
+        true,
+        false
+       ]
+      ]
      }
     ],
     "undated": false,
-    "given": "2026-12-19",
-    "nextDue": "2027-06-19",
+    "given": "2026-12-17",
+    "nextDue": "2027-06-17",
     "source": "interval"
    },
-   "medical": [],
+   "medical": [
+    {
+     "condition": "FCOV Positive",
+     "remarks": "Weight: 600g\nMedical Treatment: One week antibiotic with supplement. \nMedication: Black Armour twice a day .3ml for 30 days\nAmpicillin twice a day .1ml for 7days \nDextrose Powder 200ml Daily",
+     "cost": 4400.0,
+     "date": "2026-12-17",
+     "dateText": "17-Dec-2026",
+     "followUp": "2026-12-31",
+     "followUpText": "31-Dec-2026",
+     "remarksRich": [
+      [
+       "Weight: 6",
+       true,
+       false
+      ],
+      [
+       "00g\n",
+       false,
+       false
+      ],
+      [
+       "Medical Treatment: ",
+       true,
+       false
+      ],
+      [
+       "One week antibiotic with supplement. \n",
+       false,
+       false
+      ],
+      [
+       "Medication: ",
+       true,
+       false
+      ],
+      [
+       "Black Armour twice a day .3ml for 30 days\nAmpicillin twice a day .1ml for 7days \nDextrose Powder 200ml Daily",
+       false,
+       false
+      ]
+     ]
+    }
+   ],
    "birthday": "2026-10-24",
    "birthdayText": "24-Oct-2026",
    "gender": "Female",
@@ -604,6 +830,16 @@ window.PET_DATA = {
      "date": "2026-12-03",
      "kg": 0.4,
      "text": "Weight: 400g"
+    },
+    {
+     "date": "2026-12-17",
+     "kg": 0.6,
+     "text": "Weight: 600g"
+    },
+    {
+     "date": "2026-12-17",
+     "kg": 0.6,
+     "text": "Weight: 600g"
     }
    ]
   },
@@ -632,18 +868,67 @@ window.PET_DATA = {
       ]
      },
      {
-      "date": "2026-12-19",
-      "dateText": "19-Dec-2026",
-      "remarks": "",
-      "cost": null
+      "date": "2026-12-17",
+      "dateText": "17-Dec-2026",
+      "remarks": "Weight: 600g",
+      "cost": 200.0,
+      "remarksRich": [
+       [
+        "Weight: 600g",
+        true,
+        false
+       ]
+      ]
      }
     ],
     "undated": false,
-    "given": "2026-12-19",
-    "nextDue": "2027-06-19",
+    "given": "2026-12-17",
+    "nextDue": "2027-06-17",
     "source": "interval"
    },
-   "medical": [],
+   "medical": [
+    {
+     "condition": "FCOV Positive",
+     "remarks": "Weight: 600g\nMedical Treatment: One week antibiotic with supplement. \nMedication: Black Armour twice a day .3ml for 30 days\nAmpicillin twice a day .1ml for 7days \nDextrose Powder 200ml Daily",
+     "cost": 4400.0,
+     "date": "2026-12-17",
+     "dateText": "17-Dec-2026",
+     "followUp": "2026-12-31",
+     "followUpText": "31-Dec-2026",
+     "remarksRich": [
+      [
+       "Weight: 6",
+       true,
+       false
+      ],
+      [
+       "00g\n",
+       false,
+       false
+      ],
+      [
+       "Medical Treatment: ",
+       true,
+       false
+      ],
+      [
+       "One week antibiotic with supplement. \n",
+       false,
+       false
+      ],
+      [
+       "Medication: ",
+       true,
+       false
+      ],
+      [
+       "Black Armour twice a day .3ml for 30 days\nAmpicillin twice a day .1ml for 7days \nDextrose Powder 200ml Daily",
+       false,
+       false
+      ]
+     ]
+    }
+   ],
    "birthday": "2026-10-24",
    "birthdayText": "24-Oct-2026",
    "gender": "Male",
@@ -652,6 +937,16 @@ window.PET_DATA = {
      "date": "2026-12-03",
      "kg": 0.5,
      "text": "Weight: 500g"
+    },
+    {
+     "date": "2026-12-17",
+     "kg": 0.6,
+     "text": "Weight: 600g"
+    },
+    {
+     "date": "2026-12-17",
+     "kg": 0.6,
+     "text": "Weight: 600g"
     }
    ]
   },
@@ -680,18 +975,67 @@ window.PET_DATA = {
       ]
      },
      {
-      "date": "2026-12-19",
-      "dateText": "19-Dec-2026",
-      "remarks": "",
-      "cost": null
+      "date": "2026-12-17",
+      "dateText": "17-Dec-2026",
+      "remarks": "Weight: 600g",
+      "cost": 200.0,
+      "remarksRich": [
+       [
+        "Weight: 600g",
+        true,
+        false
+       ]
+      ]
      }
     ],
     "undated": false,
-    "given": "2026-12-19",
-    "nextDue": "2027-06-19",
+    "given": "2026-12-17",
+    "nextDue": "2027-06-17",
     "source": "interval"
    },
-   "medical": [],
+   "medical": [
+    {
+     "condition": "FCOV Positive",
+     "remarks": "Weight: 600g\nMedical Treatment: One week antibiotic with supplement. \nMedication: Black Armour twice a day .3ml for 30 days\nAmpicillin twice a day .1ml for 7days \nDextrose Powder 200ml Daily",
+     "cost": 4400.0,
+     "date": "2026-12-17",
+     "dateText": "17-Dec-2026",
+     "followUp": "2026-12-31",
+     "followUpText": "31-Dec-2026",
+     "remarksRich": [
+      [
+       "Weight: 6",
+       true,
+       false
+      ],
+      [
+       "00g\n",
+       false,
+       false
+      ],
+      [
+       "Medical Treatment: ",
+       true,
+       false
+      ],
+      [
+       "One week antibiotic with supplement. \n",
+       false,
+       false
+      ],
+      [
+       "Medication: ",
+       true,
+       false
+      ],
+      [
+       "Black Armour twice a day .3ml for 30 days\nAmpicillin twice a day .1ml for 7days \nDextrose Powder 200ml Daily",
+       false,
+       false
+      ]
+     ]
+    }
+   ],
    "birthday": "2026-10-24",
    "birthdayText": "24-Oct-2026",
    "gender": "Male",
@@ -700,6 +1044,16 @@ window.PET_DATA = {
      "date": "2026-12-03",
      "kg": 0.4,
      "text": "Weight: 400g"
+    },
+    {
+     "date": "2026-12-17",
+     "kg": 0.6,
+     "text": "Weight: 600g"
+    },
+    {
+     "date": "2026-12-17",
+     "kg": 0.6,
+     "text": "Weight: 600g"
     }
    ]
   },
@@ -728,18 +1082,67 @@ window.PET_DATA = {
       ]
      },
      {
-      "date": "2026-12-19",
-      "dateText": "19-Dec-2026",
-      "remarks": "",
-      "cost": null
+      "date": "2026-12-17",
+      "dateText": "17-Dec-2026",
+      "remarks": "Weight: 800g",
+      "cost": 200.0,
+      "remarksRich": [
+       [
+        "Weight: 800g",
+        true,
+        false
+       ]
+      ]
      }
     ],
     "undated": false,
-    "given": "2026-12-19",
-    "nextDue": "2027-06-19",
+    "given": "2026-12-17",
+    "nextDue": "2027-06-17",
     "source": "interval"
    },
-   "medical": [],
+   "medical": [
+    {
+     "condition": "FCOV Positive",
+     "remarks": "Weight: 800g\nMedical Treatment: One week antibiotic with supplement. \nMedication: Black Armour twice a day .3ml for 30 days\nAmpicillin twice a day .1ml for 7days \nDextrose Powder 200ml Daily",
+     "cost": 4400.0,
+     "date": "2026-12-17",
+     "dateText": "17-Dec-2026",
+     "followUp": "2026-12-31",
+     "followUpText": "31-Dec-2026",
+     "remarksRich": [
+      [
+       "Weight: ",
+       true,
+       false
+      ],
+      [
+       "800g\n",
+       false,
+       false
+      ],
+      [
+       "Medical Treatment: ",
+       true,
+       false
+      ],
+      [
+       "One week antibiotic with supplement. \n",
+       false,
+       false
+      ],
+      [
+       "Medication: ",
+       true,
+       false
+      ],
+      [
+       "Black Armour twice a day .3ml for 30 days\nAmpicillin twice a day .1ml for 7days \nDextrose Powder 200ml Daily",
+       false,
+       false
+      ]
+     ]
+    }
+   ],
    "birthday": "2026-10-24",
    "birthdayText": "24-Oct-2026",
    "gender": "Male",
@@ -748,6 +1151,16 @@ window.PET_DATA = {
      "date": "2026-12-03",
      "kg": 0.4,
      "text": "Weight: 400g"
+    },
+    {
+     "date": "2026-12-17",
+     "kg": 0.8,
+     "text": "Weight: 800g"
+    },
+    {
+     "date": "2026-12-17",
+     "kg": 0.8,
+     "text": "Weight: 800g"
     }
    ]
   },
@@ -776,18 +1189,67 @@ window.PET_DATA = {
       ]
      },
      {
-      "date": "2026-12-19",
-      "dateText": "19-Dec-2026",
-      "remarks": "",
-      "cost": null
+      "date": "2026-12-17",
+      "dateText": "17-Dec-2026",
+      "remarks": "Weight: 600g",
+      "cost": 200.0,
+      "remarksRich": [
+       [
+        "Weight: 600g",
+        true,
+        false
+       ]
+      ]
      }
     ],
     "undated": false,
-    "given": "2026-12-19",
-    "nextDue": "2027-06-19",
+    "given": "2026-12-17",
+    "nextDue": "2027-06-17",
     "source": "interval"
    },
-   "medical": [],
+   "medical": [
+    {
+     "condition": "FCOV Positive",
+     "remarks": "Weight: 600g\nMedical Treatment: One week antibiotic with supplement. \nMedication: Black Armour twice a day .3ml for 30 days\nAmpicillin twice a day .1ml for 7days \nDextrose Powder 200ml Daily",
+     "cost": 4400.0,
+     "date": "2026-12-17",
+     "dateText": "17-Dec-2026",
+     "followUp": "2026-12-31",
+     "followUpText": "31-Dec-2026",
+     "remarksRich": [
+      [
+       "Weight: 6",
+       true,
+       false
+      ],
+      [
+       "00g\n",
+       false,
+       false
+      ],
+      [
+       "Medical Treatment: ",
+       true,
+       false
+      ],
+      [
+       "One week antibiotic with supplement. \n",
+       false,
+       false
+      ],
+      [
+       "Medication: ",
+       true,
+       false
+      ],
+      [
+       "Black Armour twice a day .3ml for 30 days\nAmpicillin twice a day .1ml for 7days \nDextrose Powder 200ml Daily",
+       false,
+       false
+      ]
+     ]
+    }
+   ],
    "birthday": "2026-10-24",
    "birthdayText": "24-Oct-2026",
    "gender": "Male",
@@ -796,6 +1258,16 @@ window.PET_DATA = {
      "date": "2026-12-03",
      "kg": 0.5,
      "text": "Weight: 500g"
+    },
+    {
+     "date": "2026-12-17",
+     "kg": 0.6,
+     "text": "Weight: 600g"
+    },
+    {
+     "date": "2026-12-17",
+     "kg": 0.6,
+     "text": "Weight: 600g"
     }
    ]
   }
@@ -815,6 +1287,23 @@ window.PET_DATA = {
       "total": 907.0,
       "due": "2027-01-01",
       "dueText": "01-Jan-2026",
+      "yearFixed": true
+     }
+    ]
+   },
+   {
+    "name": "Dog Food",
+    "purchases": [
+     {
+      "cost": 1356.0,
+      "date": "2026-12-18",
+      "dateText": "18-Dec-2026",
+      "pay": "Spay Later",
+      "term": 1.0,
+      "termText": "1.0",
+      "total": 678.0,
+      "due": "2027-01-10",
+      "dueText": "10-Jan-2026",
       "yearFixed": true
      }
     ]
@@ -845,6 +1334,64 @@ window.PET_DATA = {
       "due": "2027-02-01",
       "dueText": "01-Feb-2026",
       "yearFixed": true
+     }
+    ]
+   },
+   {
+    "name": "Water Filter",
+    "purchases": [
+     {
+      "cost": 358.0,
+      "date": "2026-12-19",
+      "dateText": "19-Dec-2026",
+      "pay": "Spay Later",
+      "term": 3.0,
+      "termText": "3.0",
+      "total": 119.3333333,
+      "due": "2027-01-10",
+      "dueText": "10-Jan-2026",
+      "yearFixed": true
+     },
+     {
+      "cost": 358.0,
+      "date": "2026-12-19",
+      "dateText": "19-Dec-2026",
+      "pay": "Spay Later",
+      "term": 3.0,
+      "termText": "3.0",
+      "total": 119.3333333,
+      "due": "2027-02-07",
+      "dueText": "07-Feb-2026",
+      "yearFixed": true
+     },
+     {
+      "cost": 358.0,
+      "date": "2026-12-19",
+      "dateText": "19-Dec-2026",
+      "pay": "Spay Later",
+      "term": 3.0,
+      "termText": "3.0",
+      "total": 119.3333333,
+      "due": "2027-03-07",
+      "dueText": "07-Mar-2026",
+      "yearFixed": true
+     }
+    ]
+   },
+   {
+    "name": "Syringe",
+    "purchases": [
+     {
+      "cost": 136.0,
+      "date": "2026-12-19",
+      "dateText": "19-Dec-2026",
+      "pay": "Maribank Savings",
+      "term": null,
+      "termText": "Same Day Charge",
+      "total": 136.0,
+      "due": "2026-12-19",
+      "dueText": "19-Dec-2026",
+      "yearFixed": false
      }
     ]
    },
