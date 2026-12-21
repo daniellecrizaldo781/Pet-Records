@@ -331,8 +331,14 @@ def _add_year(iso):
 
 
 def parse_other_expenses(rows):
-    """'Other Pet Expenses' block: Category + N x (Cost | Last Purchase Date |
-    Payment Type | Payment Term | Total Paid/To be Paid | Payment Due)."""
+    """'Other Pet Expenses' block, read by LABEL so added columns never break it.
+
+    new layout: category name above the group, then
+        Description | Cost | Repurchase Date | Date Used | Payment Type |
+        Payment Term | Total Amount Paid/To be Paid | Payment Due
+    old layout: Cost | Last Purchase Date | Payment Type | Payment Term |
+        Total Paid/To be Paid | Payment Due   (category in column A)
+    """
     start = None
     for i, row in enumerate(rows):
         if "other pet expense" in norm(text(row[0]) if row else ""):
@@ -343,59 +349,87 @@ def parse_other_expenses(rows):
 
     hdr = None
     for j in range(start + 1, min(start + 6, len(rows))):
-        if norm(text(rows[j][0])) == "category":
+        labels = set(norm(text(c)) for c in rows[j])
+        if "cost" in labels:
             hdr = j
             break
     if hdr is None:
         return {"categories": []}
 
     header = rows[hdr]
-    starts = [c for c in range(1, len(header)) if norm(text(header[c])) == "cost"]
+    ncols = len(header)
+
+    desc_cols = [c for c in range(ncols) if norm(text(header[c])) == "description"]
+    starts = desc_cols or [c for c in range(ncols) if norm(text(header[c])) == "cost"]
     if not starts:
         return {"categories": []}
 
+    groups = []
+    for gi, s in enumerate(starts):
+        endc = starts[gi + 1] if gi + 1 < len(starts) else ncols
+        cols = {}
+        for c in range(s, endc):
+            lab = norm(text(header[c]))
+            if not lab:
+                continue
+            if lab.startswith("total amount"):
+                lab = "total"
+            cols.setdefault(lab, c)
+        name = ""
+        for up in (1, 2):                       # the category label sits above the header
+            r = hdr - up
+            if r >= 0 and s < len(rows[r]):
+                cand = text(rows[r][s]).strip()
+                if cand:
+                    name = cand
+                    break
+        groups.append({"cols": cols, "name": name})
+
+    def get(row, cols, key):
+        c = cols.get(key)
+        return row[c] if c is not None and c < len(row) else None
+
     by_cat, order = {}, []
 
-    def cell(row, idx):
-        return row[idx] if 0 <= idx < len(row) else None
-
     for row in rows[hdr + 1:]:
-        name = text(row[0]) if row else ""
-        vals = {}
-        for s in starts:
-            if num(cell(row, s)) or cell(row, s + 1) not in (None, "") or text(cell(row, s + 2)):
-                vals[s] = True
-        if not name and not vals:
+        first = norm(text(row[0]) if row else "")
+        if first and "other" not in first and any(k in first for k in ("record", "expense")):
+            break
+        if first.startswith("total"):
             continue
-        if name and not vals and any(k in norm(name) for k in ("record", "expense", "total")):
-            break  # next block
-        if not name:
-            continue
-
-        purchases = []
-        for s in starts:
-            cost = num(cell(row, s))
-            raw_date = cell(row, s + 1)
+        for g in groups:
+            cols = g["cols"]
+            desc = text(get(row, cols, "description"))
+            cost = num(get(row, cols, "cost"))
+            raw_date = get(row, cols, "repurchase date")
+            if raw_date in (None, ""):
+                raw_date = get(row, cols, "last purchase date")
             date = to_iso(raw_date)
-            pay = text(cell(row, s + 2))
-            term_raw = cell(row, s + 3)
+            used = to_iso(get(row, cols, "date used"))
+            pay = text(get(row, cols, "payment type"))
+            term_raw = get(row, cols, "payment term")
             term = num(term_raw)
             term_text = text(term_raw)
-            total = num(cell(row, s + 4))
-            raw_due = cell(row, s + 5)
+            total = num(get(row, cols, "total"))
+            raw_due = get(row, cols, "payment due")
             due = to_iso(raw_due)
             due_text = text(raw_due)
-            if cost is None and not date and not pay:
+            if cost is None and not date and not pay and not desc:
+                continue
+            name = g["name"] or text(row[0])
+            if not name:
                 continue
             year_fixed = False
             # a due date BEFORE its purchase date is a typed-year slip (2026 vs 2027)
             if due and date and due < date:
                 due = _add_year(due)
                 year_fixed = True
-            purchases.append({
+            purchase = {
+                "item": desc,
                 "cost": cost,
                 "date": date,
                 "dateText": text(raw_date),
+                "used": used,
                 "pay": pay,
                 "term": term,
                 "termText": term_text,
@@ -403,17 +437,13 @@ def parse_other_expenses(rows):
                 "due": due,
                 "dueText": due_text,
                 "yearFixed": year_fixed,
-            })
-
-        if not purchases:
-            continue
-        if name not in by_cat:
-            by_cat[name] = []
-            order.append(name)
-        by_cat[name].extend(purchases)
+            }
+            if name not in by_cat:
+                by_cat[name] = []
+                order.append(name)
+            by_cat[name].append(purchase)
 
     return {"categories": [{"name": n, "purchases": by_cat[n]} for n in order]}
-
 
 def parse_ledger(ws):
     """Tyla Vet tab -> rows of the payment ledger + total paid."""

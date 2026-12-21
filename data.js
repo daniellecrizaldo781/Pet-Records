@@ -1,5 +1,5 @@
 window.PET_DATA = {
- "generated": "21 Dec 2026, 02:17 PM",
+ "generated": "21 Dec 2026, 06:21 AM UTC",
  "sheetId": "13s3Vc3y6WVp9-6krtCtCNq7EcFEjV2sBK78Nm0qfeOc",
  "tab": "Vet Record",
  "blocks": [
@@ -1317,7 +1317,145 @@ window.PET_DATA = {
   }
  ],
  "otherExpenses": {
-  "categories": []
+  "categories": [
+   {
+    "name": "Cat Food",
+    "purchases": [
+     {
+      "item": "Special Cat",
+      "cost": 907.0,
+      "date": "2026-12-11",
+      "dateText": "11-Dec-2026",
+      "used": "2026-12-12",
+      "pay": "Maribank CC",
+      "term": 1.0,
+      "termText": "1.0",
+      "total": 907.0,
+      "due": "2027-01-01",
+      "dueText": "01-Jan-2026",
+      "yearFixed": true
+     }
+    ]
+   },
+   {
+    "name": "Dog Food",
+    "purchases": [
+     {
+      "item": "Top Breed",
+      "cost": 1356.0,
+      "date": "2026-12-18",
+      "dateText": "18-Dec-2026",
+      "used": "2026-12-18",
+      "pay": "Spay Later",
+      "term": 1.0,
+      "termText": "1.0",
+      "total": 678.0,
+      "due": "2027-01-10",
+      "dueText": "10-Jan-2026",
+      "yearFixed": true
+     }
+    ]
+   },
+   {
+    "name": "Litter Sand",
+    "purchases": [
+     {
+      "item": "Meow Buddy",
+      "cost": 433.0,
+      "date": "2026-12-11",
+      "dateText": "11-Dec-2026",
+      "used": "2026-12-11",
+      "pay": "Maribank Savings",
+      "term": null,
+      "termText": "Same Day Charge",
+      "total": 433.0,
+      "due": null,
+      "dueText": "",
+      "yearFixed": false
+     }
+    ]
+   },
+   {
+    "name": "Other Needs",
+    "purchases": [
+     {
+      "item": "Water Filter",
+      "cost": 358.0,
+      "date": "2026-12-19",
+      "dateText": "19-Dec-2026",
+      "used": null,
+      "pay": "Spay Later",
+      "term": 3.0,
+      "termText": "3.0",
+      "total": 119.3333333,
+      "due": "2027-01-10",
+      "dueText": "10-Jan-2026",
+      "yearFixed": true
+     },
+     {
+      "item": "Water Filter",
+      "cost": 358.0,
+      "date": "2026-12-19",
+      "dateText": "19-Dec-2026",
+      "used": null,
+      "pay": "Spay Later",
+      "term": 3.0,
+      "termText": "3.0",
+      "total": 119.3333333,
+      "due": "2027-02-07",
+      "dueText": "07-Feb-2026",
+      "yearFixed": true
+     },
+     {
+      "item": "Water Filter",
+      "cost": 358.0,
+      "date": "2026-12-19",
+      "dateText": "19-Dec-2026",
+      "used": null,
+      "pay": "Spay Later",
+      "term": 3.0,
+      "termText": "3.0",
+      "total": 119.3333333,
+      "due": "2027-03-07",
+      "dueText": "07-Mar-2026",
+      "yearFixed": true
+     }
+    ]
+   },
+   {
+    "name": "Medical Needs",
+    "purchases": [
+     {
+      "item": "1CC Syringe",
+      "cost": 136.0,
+      "date": "2026-12-19",
+      "dateText": "19-Dec-2026",
+      "used": null,
+      "pay": "Maribank Savings",
+      "term": null,
+      "termText": "Same Day Charge",
+      "total": 136.0,
+      "due": null,
+      "dueText": "",
+      "yearFixed": false
+     },
+     {
+      "item": "Nexgard",
+      "cost": 5231.0,
+      "date": "2026-12-15",
+      "dateText": "15-Dec-2026",
+      "used": "2026-12-16",
+      "pay": "Spay Later",
+      "term": 3.0,
+      "termText": "3.0",
+      "total": 1743.666667,
+      "due": "2027-01-10",
+      "dueText": "10-Jan-2026",
+      "yearFixed": true
+     }
+    ]
+   }
+  ]
  },
  "intervals": {
   "rabies": 12,
