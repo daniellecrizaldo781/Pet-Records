@@ -264,6 +264,13 @@ table.pretty tr.totalrow td{
   background:#FFE1EE;font-weight:800;border-top:2px solid var(--rose);border-bottom:0;
 }
 table.pretty td.zero{color:#D3C1CB}
+table.pretty tr.tgroup td{
+  background:#FFF4F9!important;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  font-size:12.5px;color:var(--rose-d);
+}
+table.pretty tr.tgroup td b{font-size:13px}
+table.pretty tr.tgroup .muted{font-weight:700}
+table.pretty td.ind{padding-left:22px;font-weight:700;color:var(--ink2)}
 table.pretty th.col-sav{
   background:linear-gradient(180deg,#FFD9E8,#FFC3DC);color:var(--rose-d);
   border-left:2px solid var(--rose);border-right:2px solid var(--rose);

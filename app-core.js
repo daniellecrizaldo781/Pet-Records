@@ -384,6 +384,7 @@ function otherSummary() {
       buys: buys,
       items: buys.map(function (b) { return b.item; })
                  .filter(function (v, i, a) { return v && a.indexOf(v) === i; }),
+      byItem: byItem(c.name, buys),
       pays: pays.filter(function (v, i, a) { return a.indexOf(v) === i; }),
       upcoming: upcoming
     });
@@ -414,6 +415,38 @@ function otherSummary() {
 
 /* category filter used by the Vet Expenses selector */
 var EXP_CATS = ['Vaccine', 'Deworm', 'Medical'];
+
+/* one row per description inside a category: its own packs, dates and cost */
+function byItem(catName, buys) {
+  var map = {}, order = [];
+  buys.forEach(function (b) {
+    var key = b.item || catName;
+    if (!map[key]) { map[key] = { item: key, packs: 0, cost: 0, dates: [], pays: [] }; order.push(key); }
+    var it = map[key];
+    it.packs += 1;
+    it.cost += Number(b.cost) || 0;
+    if (b.date) it.dates.push(b.date);
+    if (it.pays.indexOf(b.pay) < 0) it.pays.push(b.pay);
+  });
+  return order.map(function (k) {
+    var it = map[k];
+    var ds = it.dates.slice().sort();
+    var last = ds.length ? ds[ds.length - 1] : null;
+    var gap = null;
+    if (ds.length >= 2) {
+      var tg = 0;
+      for (var i = 1; i < ds.length; i++) tg += daysBetween(ds[i - 1], ds[i]);
+      gap = tg / (ds.length - 1);
+    }
+    return {
+      item: it.item, packs: it.packs, cost: it.cost, last: last,
+      daysSince: last ? Math.abs(daysUntil(last)) : null,
+      gap: gap,
+      nextExpected: (last && gap) ? addDays(last, gap) : null,
+      pays: it.pays
+    };
+  });
+}
 
 function expList(cat) {
   var list = allExpenses();
