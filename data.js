@@ -1,5 +1,5 @@
 window.PET_DATA = {
- "generated": "21 Dec 2026, 02:24 PM",
+ "generated": "21 Dec 2026, 04:53 PM",
  "sheetId": "13s3Vc3y6WVp9-6krtCtCNq7EcFEjV2sBK78Nm0qfeOc",
  "tab": "Vet Record",
  "blocks": [
@@ -1372,6 +1372,48 @@ window.PET_DATA = {
       "due": null,
       "dueText": "",
       "yearFixed": false
+     },
+     {
+      "item": "Tofu Cat Litter",
+      "cost": 575.0,
+      "date": "2026-12-17",
+      "dateText": "17-Dec-2026",
+      "used": "2026-12-21",
+      "pay": "Spay Later",
+      "term": 3.0,
+      "termText": "3.0",
+      "total": 191.6666667,
+      "due": "2027-01-10",
+      "dueText": "10-Jan-2026",
+      "yearFixed": true
+     },
+     {
+      "item": "Tofu Cat Litter",
+      "cost": 575.0,
+      "date": "2026-12-17",
+      "dateText": "17-Dec-2026",
+      "used": "2026-12-21",
+      "pay": "Spay Later",
+      "term": 3.0,
+      "termText": "3.0",
+      "total": 191.6666667,
+      "due": "2027-02-07",
+      "dueText": "07-Feb-2026",
+      "yearFixed": true
+     },
+     {
+      "item": "Tofu Cat Litter",
+      "cost": 575.0,
+      "date": "2026-12-17",
+      "dateText": "17-Dec-2026",
+      "used": "2026-12-21",
+      "pay": "Spay Later",
+      "term": 3.0,
+      "termText": "3.0",
+      "total": 191.6666667,
+      "due": "2027-03-07",
+      "dueText": "07-Mar-2026",
+      "yearFixed": true
      }
     ]
    },
