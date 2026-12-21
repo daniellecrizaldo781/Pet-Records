@@ -1,5 +1,5 @@
 window.PET_DATA = {
- "generated": "21 Dec 2026, 10:03 AM",
+ "generated": "21 Dec 2026, 02:17 PM",
  "sheetId": "13s3Vc3y6WVp9-6krtCtCNq7EcFEjV2sBK78Nm0qfeOc",
  "tab": "Vet Record",
  "blocks": [
@@ -14,10 +14,6 @@ window.PET_DATA = {
   {
    "kind": "medical",
    "title": "MEDICAL RECORDS"
-  },
-  {
-   "kind": "deworm",
-   "title": "Dewormer"
   }
  ],
  "pets": [
@@ -1321,170 +1317,7 @@ window.PET_DATA = {
   }
  ],
  "otherExpenses": {
-  "categories": [
-   {
-    "name": "Cat Food",
-    "purchases": [
-     {
-      "cost": 907.0,
-      "date": "2026-12-12",
-      "dateText": "12-Dec-2026",
-      "pay": "Maribank CC",
-      "term": 1.0,
-      "termText": "1.0",
-      "total": 907.0,
-      "due": "2027-01-01",
-      "dueText": "01-Jan-2026",
-      "yearFixed": true
-     }
-    ]
-   },
-   {
-    "name": "Dog Food",
-    "purchases": [
-     {
-      "cost": 1356.0,
-      "date": "2026-12-18",
-      "dateText": "18-Dec-2026",
-      "pay": "Spay Later",
-      "term": 1.0,
-      "termText": "1.0",
-      "total": 678.0,
-      "due": "2027-01-10",
-      "dueText": "10-Jan-2026",
-      "yearFixed": true
-     }
-    ]
-   },
-   {
-    "name": "Litter Sand",
-    "purchases": [
-     {
-      "cost": 433.0,
-      "date": "2026-12-11",
-      "dateText": "11-Dec-2026",
-      "pay": "Maribank Savings",
-      "term": null,
-      "termText": "Same Day Charge",
-      "total": 433.0,
-      "due": "2026-12-11",
-      "dueText": "11-Dec-2026",
-      "yearFixed": false
-     },
-     {
-      "cost": 435.0,
-      "date": "2026-12-19",
-      "dateText": "19-Dec-2026",
-      "pay": "Maribank CC",
-      "term": 1.0,
-      "termText": "1.0",
-      "total": 435.0,
-      "due": "2027-02-01",
-      "dueText": "01-Feb-2026",
-      "yearFixed": true
-     }
-    ]
-   },
-   {
-    "name": "Water Filter",
-    "purchases": [
-     {
-      "cost": 358.0,
-      "date": "2026-12-19",
-      "dateText": "19-Dec-2026",
-      "pay": "Spay Later",
-      "term": 3.0,
-      "termText": "3.0",
-      "total": 119.3333333,
-      "due": "2027-01-10",
-      "dueText": "10-Jan-2026",
-      "yearFixed": true
-     },
-     {
-      "cost": 358.0,
-      "date": "2026-12-19",
-      "dateText": "19-Dec-2026",
-      "pay": "Spay Later",
-      "term": 3.0,
-      "termText": "3.0",
-      "total": 119.3333333,
-      "due": "2027-02-07",
-      "dueText": "07-Feb-2026",
-      "yearFixed": true
-     },
-     {
-      "cost": 358.0,
-      "date": "2026-12-19",
-      "dateText": "19-Dec-2026",
-      "pay": "Spay Later",
-      "term": 3.0,
-      "termText": "3.0",
-      "total": 119.3333333,
-      "due": "2027-03-07",
-      "dueText": "07-Mar-2026",
-      "yearFixed": true
-     }
-    ]
-   },
-   {
-    "name": "Syringe",
-    "purchases": [
-     {
-      "cost": 136.0,
-      "date": "2026-12-19",
-      "dateText": "19-Dec-2026",
-      "pay": "Maribank Savings",
-      "term": null,
-      "termText": "Same Day Charge",
-      "total": 136.0,
-      "due": "2026-12-19",
-      "dueText": "19-Dec-2026",
-      "yearFixed": false
-     }
-    ]
-   },
-   {
-    "name": "NexGard",
-    "purchases": [
-     {
-      "cost": 5231.0,
-      "date": "2026-12-15",
-      "dateText": "15-Dec-2026",
-      "pay": "Spay Later",
-      "term": 3.0,
-      "termText": "3.0",
-      "total": 1743.666667,
-      "due": "2027-01-10",
-      "dueText": "10-Jan-2026",
-      "yearFixed": true
-     },
-     {
-      "cost": 5231.0,
-      "date": "2026-12-15",
-      "dateText": "15-Dec-2026",
-      "pay": "Spay Later",
-      "term": 3.0,
-      "termText": "3.0",
-      "total": 1743.666667,
-      "due": "2027-02-07",
-      "dueText": "07-Feb-2026",
-      "yearFixed": true
-     },
-     {
-      "cost": 5231.0,
-      "date": "2026-12-15",
-      "dateText": "15-Dec-2026",
-      "pay": "Spay Later",
-      "term": 3.0,
-      "termText": "3.0",
-      "total": 1743.666667,
-      "due": "2027-03-07",
-      "dueText": "07-Mar-2026",
-      "yearFixed": true
-     }
-    ]
-   }
-  ]
+  "categories": []
  },
  "intervals": {
   "rabies": 12,
