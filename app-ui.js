@@ -428,9 +428,11 @@ function renderOther() {
       var nb = (c.buys || []).length;
       var rb = Math.max(0, nb - 1);
       packsTot += nb; repTot += rb;
-      h += '<tr><td class="nowrap"><b>' + esc(c.name) + '</b>' +
+      h += '<tr><td><b>' + esc(c.name) + '</b>' +
         (rb ? ' <span class="tag lav" title="' + rb + ' repurchase' + (rb === 1 ? '' : 's') + '">' +
-              rb + ' re-buy</span>' : '') + '</td>' +
+              rb + ' re-buy</span>' : '') +
+        ((c.items && c.items.length) ? '<div class="muted" style="font-weight:600">' +
+          esc(c.items.join(', ')) + '</div>' : '') + '</td>' +
         '<td class="n">' + nb + '</td>' +
         '<td class="nowrap">' + (c.last ? fmtDate(c.last) : '\u2014') + '</td>' +
         '<td class="n">' + (c.daysSince === null ? '\u2014' : c.daysSince + ' d') + '</td>' +
@@ -507,41 +509,55 @@ function renderOther() {
 }
 
 function renderOtherPacks() {
+  /* packs bought per month, with the item descriptions */
   var el = document.getElementById('expOtherPacks');
   if (!el) return;
   var s = otherSummary();
   var note = document.getElementById('expOtherPacksNote');
-  if (!s.cats.length) {
-    el.innerHTML = '<div class="muted">No supplies in the sheet yet.</div>';
+
+  var map = {}, months = [];
+  s.cats.forEach(function (c) {
+    (c.buys || []).forEach(function (b) {
+      if (!b.date) return;
+      var m = b.date.slice(0, 7);
+      if (!map[m]) { map[m] = { month: m, n: 0, cost: 0, items: [], cats: [] }; months.push(m); }
+      map[m].n += 1;
+      map[m].cost += Number(b.cost) || 0;
+      map[m].items.push(b.item || c.name);
+      if (map[m].cats.indexOf(c.name) < 0) map[m].cats.push(c.name);
+    });
+  });
+
+  if (!months.length) {
+    el.innerHTML = '<div class="muted">No dated supply purchase in the sheet yet.</div>';
     if (note) note.textContent = '';
     return;
   }
-  var h = '<table class="pretty"><thead><tr><th>Category</th><th class="n">Packs bought</th>' +
-    '<th class="n">Repurchases</th><th class="n">Cost per pack</th><th>First bought</th>' +
-    '<th>Last bought</th><th class="n">Total cost</th></tr></thead><tbody>';
-  var tp = 0, tr = 0, tc = 0;
-  s.cats.forEach(function (c) {
-    var buys = c.buys || [];
-    var n = buys.length;
-    var rep = Math.max(0, n - 1);
-    var dated = buys.filter(function (b) { return b.date; })
-                    .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
-    tp += n; tr += rep; tc += c.spend;
-    h += '<tr><td class="nowrap"><b>' + esc(c.name) + '</b></td>' +
-      '<td class="n"><b>' + n + '</b></td>' +
-      '<td class="n">' + (rep ? rep : '<span class="muted">\u2014</span>') + '</td>' +
-      '<td class="n">' + (n ? money0(c.spend / n) : '\u2014') + '</td>' +
-      '<td class="nowrap">' + (dated.length ? fmtDate(dated[0].date) : '\u2014') + '</td>' +
-      '<td class="nowrap">' + (c.last ? fmtDate(c.last) : '\u2014') + '</td>' +
-      '<td class="n">' + money0(c.spend) + '</td></tr>';
+
+  months.sort();
+  var h = '<table class="pretty"><thead><tr><th>Month</th><th class="n">Packs</th>' +
+    '<th>Items bought (description)</th><th>Categories</th><th class="n">Cost</th>' +
+    '</tr></thead><tbody>';
+  var tP = 0, tC = 0;
+  months.forEach(function (m) {
+    var r = map[m];
+    var isNow = m === isoToday().slice(0, 7);
+    tP += r.n; tC += r.cost;
+    h += '<tr><td class="nowrap"><b>' + monthLabel(m) + '</b>' +
+        (isNow ? ' <span class="tag warn">this month</span>' : '') + '</td>' +
+      '<td class="n"><b>' + r.n + '</b></td>' +
+      '<td>' + esc(r.items.join(', ')) + '</td>' +
+      '<td class="muted">' + esc(r.cats.join(' / ')) + '</td>' +
+      '<td class="n">' + money0(r.cost) + '</td></tr>';
   });
-  h += '<tr class="totalrow"><td>All supplies</td><td class="n">' + tp + '</td>' +
-    '<td class="n">' + tr + '</td><td class="n">\u2014</td><td colspan="2"></td>' +
-    '<td class="n">' + money0(tc) + '</td></tr></tbody></table>';
+  h += '<tr class="totalrow"><td>All supplies</td><td class="n">' + tP +
+    '</td><td colspan="2"></td><td class="n">' + money0(tC) + '</td></tr></tbody></table>';
   el.innerHTML = h;
+
   if (note) {
-    note.textContent = 'Packs bought = one purchase of that category (an installment plan counts once, however many ' +
-      'monthly rows it has). Repurchases = packs bought \u2212 1: 0 means you have not bought it a second time yet.';
+    note.textContent = 'One pack = one purchase row in the sheet (an installment plan counts once, however many ' +
+      'monthly payment rows it has). The month is the Repurchase Date you typed, and the descriptions are what ' +
+      'you wrote in the Description column.';
   }
 }
 
