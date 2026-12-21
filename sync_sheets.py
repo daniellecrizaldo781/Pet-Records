@@ -341,7 +341,8 @@ def parse_other_expenses(rows):
     """
     start = None
     for i, row in enumerate(rows):
-        if "other pet expense" in norm(text(row[0]) if row else ""):
+        first = norm(text(row[0]) if row else "")
+        if ("supplies" in first or "other pet expense" in first) and "record" not in first:
             start = i
             break
     if start is None:

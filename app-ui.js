@@ -419,11 +419,19 @@ function renderOther() {
   if (!s.cats.length) {
     el.innerHTML = '<div class="muted">No rows in the “Other Pet Expenses” block of the sheet yet.</div>';
   } else {
-    var h = '<table class="pretty"><thead><tr><th>Category</th><th>Last purchase</th>' +
+    var h = '<table class="pretty"><thead><tr><th>Category</th><th class="n">Packs</th>' +
+      '<th>Last purchase</th>' +
       '<th class="n">Days since</th><th class="n">Lasts</th><th>Next expected</th>' +
       '<th>Paid with</th><th class="n">Cost</th></tr></thead><tbody>';
+    var packsTot = 0, repTot = 0;
     s.cats.forEach(function (c) {
-      h += '<tr><td class="nowrap"><b>' + esc(c.name) + '</b></td>' +
+      var nb = (c.buys || []).length;
+      var rb = Math.max(0, nb - 1);
+      packsTot += nb; repTot += rb;
+      h += '<tr><td class="nowrap"><b>' + esc(c.name) + '</b>' +
+        (rb ? ' <span class="tag lav" title="' + rb + ' repurchase' + (rb === 1 ? '' : 's') + '">' +
+              rb + ' re-buy</span>' : '') + '</td>' +
+        '<td class="n">' + nb + '</td>' +
         '<td class="nowrap">' + (c.last ? fmtDate(c.last) : '\u2014') + '</td>' +
         '<td class="n">' + (c.daysSince === null ? '\u2014' : c.daysSince + ' d') + '</td>' +
         '<td class="n">' + (c.gap ? Math.round(c.gap) + ' d'
@@ -432,8 +440,8 @@ function renderOther() {
         '<td class="nowrap muted">' + esc(c.pays.join(' / ') || '\u2014') + '</td>' +
         '<td class="n">' + money0(c.spend) + '</td></tr>';
     });
-    h += '<tr class="totalrow"><td colspan="6">All other pet expenses (cost)</td><td class="n">' +
-      money0(s.spend) + '</td></tr></tbody></table>';
+    h += '<tr class="totalrow"><td>All supplies</td><td class="n">' + packsTot +
+      '</td><td colspan="5"></td><td class="n">' + money0(s.spend) + '</td></tr></tbody></table>';
     el.innerHTML = h;
   }
 
