@@ -564,7 +564,8 @@ function renderExpenses() {
     { k: 'warn', n: money0(t.thisMonth), l: 'This month' },
     { k: 'bad', n: money0(t.avgPerPet), l: 'Avg per pet' }
   ];
-  document.getElementById('expStats').innerHTML = stats.map(function (s) {
+  var statsEl = document.getElementById('expStats');
+  if (statsEl) statsEl.innerHTML = stats.map(function (s) {
     return '<div class="astat ' + s.k + '" style="cursor:default"><span class="n">' + s.n +
       '</span><span class="l">' + s.l + '</span></div>';
   }).join('');
