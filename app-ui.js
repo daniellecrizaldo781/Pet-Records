@@ -7,7 +7,7 @@ function loadPaid() {
 }
 
 var UI = { page: 'overview', vacKind: 'rabies', vacFilter: 'all', search: '',
-           expCat: (localStorage.getItem('petExpCat') || 'All'),
+           expCat: (localStorage.getItem('petExpView') || 'All'),
            otherPaid: loadPaid(), statFilter: null };
 
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
@@ -372,10 +372,7 @@ function renderExpChips() {
   var counts = { All: all.length, Vaccine: 0, Deworm: 0, Medical: 0 };
   all.forEach(function (x) { counts[x.cat] = (counts[x.cat] || 0) + 1; });
   var otherN = otherCats().length;   /* categories, matching the table rows */
-  var tabs = [{ k: 'All', l: '\uD83D\uDC3E All vet' },
-              { k: 'Vaccine', l: '\uD83D\uDC89 Vaccine' },
-              { k: 'Deworm', l: '\uD83E\uDDF1 Deworm' },
-              { k: 'Medical', l: '\uD83E\uDE7A Medical' },
+  var tabs = [{ k: 'All', l: '\uD83E\uDE7A Vet expenses' },
               { k: 'Other', l: '\uD83D\uDED2 Supplies' }];
   counts.Other = otherN;
   el.innerHTML = tabs.map(function (t) {
@@ -550,7 +547,7 @@ function renderExpenses() {
     if (el) el.hidden = isOther;
   });
   var oc = document.getElementById('expOtherCard');
-  if (oc) oc.hidden = !(isOther || UI.expCat === 'All');
+  if (oc) oc.hidden = !isOther;
   if (!oc || !oc.hidden) { renderOther(); renderOtherPacks(); }
 
   var t = expTotals(expList(UI.expCat));
@@ -878,7 +875,7 @@ document.addEventListener('click', function (e) {
   var ec = t.closest ? t.closest('[data-expcat]') : null;
   if (ec) {
     UI.expCat = ec.getAttribute('data-expcat');
-    try { localStorage.setItem('petExpCat', UI.expCat); } catch (e) {}
+    try { localStorage.setItem('petExpView', UI.expCat); } catch (e) {}
     render();
     return;
   }
