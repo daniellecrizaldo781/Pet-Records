@@ -27,14 +27,14 @@
     </span>
     <div>
       <h1>Pet Records</h1>
-      <p>🐾 vaccine renewals · 🩺 medical history · 💸 vet expenses</p>
+      <p>🐾 vaccine renewals · 🩺 medical history · 💸 pet expenses</p>
     </div>
   </div>
   <nav class="tnav" id="tnav">
     <button class="nav-btn active" data-page="overview" type="button">🐾 Overview</button>
     <button class="nav-btn" data-page="vaccines" type="button">💉 Vaccines</button>
     <button class="nav-btn" data-page="medical" type="button">🩺 Medical</button>
-    <button class="nav-btn" data-page="expenses" type="button">💸 Vet Expenses</button>
+    <button class="nav-btn" data-page="expenses" type="button">💸 Pet Expenses</button>
   </nav>
 </header>
 
@@ -82,7 +82,6 @@
 
   <!-- ============ EXPENSES ============ -->
   <section class="page" id="pageExpenses" hidden>
-    <div class="chips" id="expChips"></div>
     <div class="astrip" id="expStats"></div>
 
     <div class="card" id="expForecastCard">
@@ -115,11 +114,15 @@
 
     <div class="card" id="expOtherCard">
       <div class="cardhead">
-        <h3>🛒 Other Pet Expenses</h3>
+        <h3>🛒 Supplies</h3>
         <span class="muted" id="expOtherNote"></span>
       </div>
       <div class="tscroll" id="expOtherCats"></div>
       <div class="legend">Cost = the price of the item. “Lasts” = days between two purchases of the same category (appears after the 2nd buy). Only Maribank Savings charges count as spend in the table below.</div>
+
+      <div class="cardhead" style="margin-top:16px"><h3>📦 Packs &amp; repurchases per category</h3></div>
+      <div class="tscroll" id="expOtherPacks"></div>
+      <div class="legend" id="expOtherPacksNote"></div>
 
       <div class="other-grid">
         <div>
@@ -152,7 +155,7 @@
 <div id="printDoc" aria-hidden="true"></div>
 
 <script src="data.js?v=202612210203"></script>
-<script src="app-core.js?v=15"></script>
-<script src="app-ui.js?v=25"></script>
+<script src="app-core.js?v=16"></script>
+<script src="app-ui.js?v=27"></script>
 </body>
 </html>

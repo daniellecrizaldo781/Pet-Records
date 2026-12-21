@@ -376,7 +376,7 @@ function renderExpChips() {
               { k: 'Vaccine', l: '\uD83D\uDC89 Vaccine' },
               { k: 'Deworm', l: '\uD83E\uDDF1 Deworm' },
               { k: 'Medical', l: '\uD83E\uDE7A Medical' },
-              { k: 'Other', l: '\uD83D\uDED2 Other' }];
+              { k: 'Other', l: '\uD83D\uDED2 Supplies' }];
   counts.Other = otherN;
   el.innerHTML = tabs.map(function (t) {
     return '<button class="chip' + (UI.expCat === t.k ? ' active' : '') + '" type="button" ' +
@@ -501,7 +501,48 @@ function renderOther() {
     '\u201cMark paid\u201d greys the month out and is remembered on this device.';
 }
 
+function renderOtherPacks() {
+  var el = document.getElementById('expOtherPacks');
+  if (!el) return;
+  var s = otherSummary();
+  var note = document.getElementById('expOtherPacksNote');
+  if (!s.cats.length) {
+    el.innerHTML = '<div class="muted">No supplies in the sheet yet.</div>';
+    if (note) note.textContent = '';
+    return;
+  }
+  var h = '<table class="pretty"><thead><tr><th>Category</th><th class="n">Packs bought</th>' +
+    '<th class="n">Repurchases</th><th class="n">Cost per pack</th><th>First bought</th>' +
+    '<th>Last bought</th><th class="n">Total cost</th></tr></thead><tbody>';
+  var tp = 0, tr = 0, tc = 0;
+  s.cats.forEach(function (c) {
+    var buys = c.buys || [];
+    var n = buys.length;
+    var rep = Math.max(0, n - 1);
+    var dated = buys.filter(function (b) { return b.date; })
+                    .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+    tp += n; tr += rep; tc += c.spend;
+    h += '<tr><td class="nowrap"><b>' + esc(c.name) + '</b></td>' +
+      '<td class="n"><b>' + n + '</b></td>' +
+      '<td class="n">' + (rep ? rep : '<span class="muted">\u2014</span>') + '</td>' +
+      '<td class="n">' + (n ? money0(c.spend / n) : '\u2014') + '</td>' +
+      '<td class="nowrap">' + (dated.length ? fmtDate(dated[0].date) : '\u2014') + '</td>' +
+      '<td class="nowrap">' + (c.last ? fmtDate(c.last) : '\u2014') + '</td>' +
+      '<td class="n">' + money0(c.spend) + '</td></tr>';
+  });
+  h += '<tr class="totalrow"><td>All supplies</td><td class="n">' + tp + '</td>' +
+    '<td class="n">' + tr + '</td><td class="n">\u2014</td><td colspan="2"></td>' +
+    '<td class="n">' + money0(tc) + '</td></tr></tbody></table>';
+  el.innerHTML = h;
+  if (note) {
+    note.textContent = 'Packs bought = one purchase of that category (an installment plan counts once, however many ' +
+      'monthly rows it has). Repurchases = packs bought \u2212 1: 0 means you have not bought it a second time yet.';
+  }
+}
+
 function renderExpenses() {
+  /* the category chips are gone from this page: show every section */
+  if (!document.getElementById('expChips')) UI.expCat = 'All';
   renderExpChips();
   var isOther = UI.expCat === 'Other';
   ['expForecastCard', 'expCatCard', 'expPetCard', 'expEntryCard'].forEach(function (id) {
@@ -510,7 +551,7 @@ function renderExpenses() {
   });
   var oc = document.getElementById('expOtherCard');
   if (oc) oc.hidden = !(isOther || UI.expCat === 'All');
-  if (!oc || !oc.hidden) renderOther();
+  if (!oc || !oc.hidden) { renderOther(); renderOtherPacks(); }
 
   var t = expTotals(expList(UI.expCat));
   var catLabel = (UI.expCat === 'All' || isOther) ? '' : UI.expCat + ' ';
@@ -830,6 +871,7 @@ document.addEventListener('click', function (e) {
     else UI.otherPaid[mk] = true;
     try { localStorage.setItem('petOtherPaid', JSON.stringify(UI.otherPaid)); } catch (e) {}
     renderOther();
+    renderOtherPacks();
     return;
   }
 

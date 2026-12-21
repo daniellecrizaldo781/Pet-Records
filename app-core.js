@@ -327,7 +327,7 @@ function otherSummary() {
     return payMap[m];
   }
   otherCats().forEach(function (c) {
-    var dates = [], spend = 0, pays = [], upcoming = [], seen = {};
+    var dates = [], spend = 0, pays = [], upcoming = [], seen = {}, buys = [];
     c.purchases.forEach(function (p) {
       var k = payKind(p.pay);
       var cost = Number(p.cost) || 0;
@@ -340,6 +340,7 @@ function otherSummary() {
         seen[key] = true;
         spend += cost;
         out.spend += cost;
+        buys.push({ date: p.date || null, cost: cost, pay: k, term: p.term || 1 });
         /* spend-by-month counts real money out of the savings account only:
            Maribank CC and Spay Later are scheduled payments, listed separately */
         if (p.date && k === 'Savings') {
@@ -379,6 +380,7 @@ function otherSummary() {
       gap: gap,
       nextExpected: (last && gap) ? addDays(last, gap) : null,
       spend: spend,
+      buys: buys,
       pays: pays.filter(function (v, i, a) { return a.indexOf(v) === i; }),
       upcoming: upcoming
     });
