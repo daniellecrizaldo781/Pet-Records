@@ -1,5 +1,5 @@
 window.PET_DATA = {
- "generated": "27 Dec 2026, 02:52 PM",
+ "generated": "27 Dec 2026, 10:14 PM",
  "sheetId": "13s3Vc3y6WVp9-6krtCtCNq7EcFEjV2sBK78Nm0qfeOc",
  "tab": "Vet Record",
  "blocks": [
@@ -1334,6 +1334,20 @@ window.PET_DATA = {
       "due": "2027-01-01",
       "dueText": "01-Jan-2026",
       "yearFixed": true
+     },
+     {
+      "item": "Special Cat",
+      "cost": 1060.0,
+      "date": "2026-12-25",
+      "dateText": "25-Dec-2026",
+      "used": null,
+      "pay": "Maribank CC",
+      "term": 1.0,
+      "termText": "1.0",
+      "total": 1060.0,
+      "due": "2027-02-01",
+      "dueText": "01-Feb-2026",
+      "yearFixed": true
      }
     ]
    },
@@ -1414,6 +1428,20 @@ window.PET_DATA = {
       "due": "2027-03-07",
       "dueText": "07-Mar-2026",
       "yearFixed": true
+     },
+     {
+      "item": "Meow Buddy",
+      "cost": 442.0,
+      "date": "2026-12-27",
+      "dateText": "27-Dec-2026",
+      "used": null,
+      "pay": "Spay Later",
+      "term": 1.0,
+      "termText": "1.0",
+      "total": 442.0,
+      "due": null,
+      "dueText": "",
+      "yearFixed": false
      }
     ]
    },
@@ -1461,6 +1489,20 @@ window.PET_DATA = {
       "due": "2027-03-07",
       "dueText": "07-Mar-2026",
       "yearFixed": true
+     },
+     {
+      "item": "Pet Deodorizer",
+      "cost": 308.0,
+      "date": "2026-12-25",
+      "dateText": "25-Dec-2026",
+      "used": "2026-12-27",
+      "pay": "Spay Later",
+      "term": 3.0,
+      "termText": "3.0",
+      "total": 102.6666667,
+      "due": null,
+      "dueText": "",
+      "yearFixed": false
      }
     ]
    },
