@@ -1,5 +1,5 @@
 window.PET_DATA = {
- "generated": "28 Dec 2026, 06:48 AM",
+ "generated": "28 Dec 2026, 10:40 AM",
  "sheetId": "13s3Vc3y6WVp9-6krtCtCNq7EcFEjV2sBK78Nm0qfeOc",
  "tab": "Vet Record",
  "blocks": [
@@ -452,7 +452,7 @@ window.PET_DATA = {
       "date": "2026-12-31",
       "dateText": "31-Dec-2026",
       "remarks": "",
-      "cost": null
+      "cost": 200.0
      }
     ],
     "undated": false,
@@ -565,7 +565,7 @@ window.PET_DATA = {
       "date": "2026-12-31",
       "dateText": "31-Dec-2026",
       "remarks": "",
-      "cost": null
+      "cost": 200.0
      }
     ],
     "undated": false,
@@ -678,7 +678,7 @@ window.PET_DATA = {
       "date": "2026-12-31",
       "dateText": "31-Dec-2026",
       "remarks": "",
-      "cost": null
+      "cost": 200.0
      }
     ],
     "undated": false,
@@ -791,7 +791,7 @@ window.PET_DATA = {
       "date": "2026-12-31",
       "dateText": "31-Dec-2026",
       "remarks": "",
-      "cost": null
+      "cost": 200.0
      }
     ],
     "undated": false,
@@ -904,7 +904,7 @@ window.PET_DATA = {
       "date": "2026-12-31",
       "dateText": "31-Dec-2026",
       "remarks": "",
-      "cost": null
+      "cost": 200.0
      }
     ],
     "undated": false,
@@ -1017,7 +1017,7 @@ window.PET_DATA = {
       "date": "2026-12-31",
       "dateText": "31-Dec-2026",
       "remarks": "",
-      "cost": null
+      "cost": 200.0
      }
     ],
     "undated": false,
@@ -1130,7 +1130,7 @@ window.PET_DATA = {
       "date": "2026-12-31",
       "dateText": "31-Dec-2026",
       "remarks": "",
-      "cost": null
+      "cost": 200.0
      }
     ],
     "undated": false,
@@ -1243,7 +1243,7 @@ window.PET_DATA = {
       "date": "2026-12-31",
       "dateText": "31-Dec-2026",
       "remarks": "",
-      "cost": null
+      "cost": 200.0
      }
     ],
     "undated": false,
