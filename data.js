@@ -1,5 +1,5 @@
 window.PET_DATA = {
- "generated": "31 Dec 2026, 05:35 AM",
+ "generated": "31 Dec 2026, 09:57 AM",
  "sheetId": "13s3Vc3y6WVp9-6krtCtCNq7EcFEjV2sBK78Nm0qfeOc",
  "tab": "Vet Record",
  "blocks": [
@@ -456,9 +456,9 @@ window.PET_DATA = {
      }
     ],
     "undated": false,
-    "given": "2026-12-17",
-    "nextDue": "2026-12-31",
-    "source": "sheet"
+    "given": "2026-12-31",
+    "nextDue": null,
+    "source": "none"
    },
    "medical": [
     {
@@ -569,9 +569,9 @@ window.PET_DATA = {
      }
     ],
     "undated": false,
-    "given": "2026-12-17",
-    "nextDue": "2026-12-31",
-    "source": "sheet"
+    "given": "2026-12-31",
+    "nextDue": null,
+    "source": "none"
    },
    "medical": [
     {
@@ -682,9 +682,9 @@ window.PET_DATA = {
      }
     ],
     "undated": false,
-    "given": "2026-12-17",
-    "nextDue": "2026-12-31",
-    "source": "sheet"
+    "given": "2026-12-31",
+    "nextDue": null,
+    "source": "none"
    },
    "medical": [
     {
@@ -795,9 +795,9 @@ window.PET_DATA = {
      }
     ],
     "undated": false,
-    "given": "2026-12-17",
-    "nextDue": "2026-12-31",
-    "source": "sheet"
+    "given": "2026-12-31",
+    "nextDue": null,
+    "source": "none"
    },
    "medical": [
     {
@@ -908,9 +908,9 @@ window.PET_DATA = {
      }
     ],
     "undated": false,
-    "given": "2026-12-17",
-    "nextDue": "2026-12-31",
-    "source": "sheet"
+    "given": "2026-12-31",
+    "nextDue": null,
+    "source": "none"
    },
    "medical": [
     {
@@ -1021,9 +1021,9 @@ window.PET_DATA = {
      }
     ],
     "undated": false,
-    "given": "2026-12-17",
-    "nextDue": "2026-12-31",
-    "source": "sheet"
+    "given": "2026-12-31",
+    "nextDue": null,
+    "source": "none"
    },
    "medical": [
     {
@@ -1134,9 +1134,9 @@ window.PET_DATA = {
      }
     ],
     "undated": false,
-    "given": "2026-12-17",
-    "nextDue": "2026-12-31",
-    "source": "sheet"
+    "given": "2026-12-31",
+    "nextDue": null,
+    "source": "none"
    },
    "medical": [
     {
@@ -1247,9 +1247,9 @@ window.PET_DATA = {
      }
     ],
     "undated": false,
-    "given": "2026-12-17",
-    "nextDue": "2026-12-31",
-    "source": "sheet"
+    "given": "2026-12-31",
+    "nextDue": null,
+    "source": "none"
    },
    "medical": [
     {
