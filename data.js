@@ -1,5 +1,5 @@
 window.PET_DATA = {
- "generated": "02 Jan 2027, 08:43 AM",
+ "generated": "02 Jan 2027, 03:15 PM",
  "sheetId": "13s3Vc3y6WVp9-6krtCtCNq7EcFEjV2sBK78Nm0qfeOc",
  "tab": "Vet Record",
  "blocks": [
@@ -449,16 +449,16 @@ window.PET_DATA = {
       ]
      },
      {
-      "date": "2026-12-31",
-      "dateText": "31-Dec-2026",
+      "date": "2027-01-14",
+      "dateText": "14-Jan-2027",
       "remarks": "",
       "cost": 200.0
      }
     ],
     "undated": false,
-    "given": "2026-12-31",
-    "nextDue": null,
-    "source": "none"
+    "given": "2026-12-17",
+    "nextDue": "2027-01-14",
+    "source": "sheet"
    },
    "medical": [
     {
@@ -501,6 +501,15 @@ window.PET_DATA = {
        false
       ]
      ]
+    },
+    {
+     "condition": "FCOV Positive & Giardia",
+     "remarks": "Same Treatment as before",
+     "cost": 1800.0,
+     "date": "2026-12-31",
+     "dateText": "31-Dec-2026",
+     "followUp": "2027-01-14",
+     "followUpText": "14-Jan-2027"
     }
    ],
    "birthday": "2026-10-24",
@@ -562,16 +571,16 @@ window.PET_DATA = {
       ]
      },
      {
-      "date": "2026-12-31",
-      "dateText": "31-Dec-2026",
+      "date": "2027-01-14",
+      "dateText": "14-Jan-2027",
       "remarks": "",
       "cost": 200.0
      }
     ],
     "undated": false,
-    "given": "2026-12-31",
-    "nextDue": null,
-    "source": "none"
+    "given": "2026-12-17",
+    "nextDue": "2027-01-14",
+    "source": "sheet"
    },
    "medical": [
     {
@@ -614,6 +623,15 @@ window.PET_DATA = {
        false
       ]
      ]
+    },
+    {
+     "condition": "FCOV Positive & Giardia",
+     "remarks": "Same Treatment as before",
+     "cost": null,
+     "date": "2026-12-31",
+     "dateText": "31-Dec-2026",
+     "followUp": "2027-01-14",
+     "followUpText": "14-Jan-2027"
     }
    ],
    "birthday": "2026-10-24",
@@ -675,16 +693,16 @@ window.PET_DATA = {
       ]
      },
      {
-      "date": "2026-12-31",
-      "dateText": "31-Dec-2026",
+      "date": "2027-01-14",
+      "dateText": "14-Jan-2027",
       "remarks": "",
       "cost": 200.0
      }
     ],
     "undated": false,
-    "given": "2026-12-31",
-    "nextDue": null,
-    "source": "none"
+    "given": "2026-12-17",
+    "nextDue": "2027-01-14",
+    "source": "sheet"
    },
    "medical": [
     {
@@ -727,6 +745,15 @@ window.PET_DATA = {
        false
       ]
      ]
+    },
+    {
+     "condition": "FCOV Positive & Giardia",
+     "remarks": "Same Treatment as before",
+     "cost": null,
+     "date": "2026-12-31",
+     "dateText": "31-Dec-2026",
+     "followUp": "2027-01-14",
+     "followUpText": "14-Jan-2027"
     }
    ],
    "birthday": "2026-10-24",
@@ -788,16 +815,16 @@ window.PET_DATA = {
       ]
      },
      {
-      "date": "2026-12-31",
-      "dateText": "31-Dec-2026",
+      "date": "2027-01-14",
+      "dateText": "14-Jan-2027",
       "remarks": "",
       "cost": 200.0
      }
     ],
     "undated": false,
-    "given": "2026-12-31",
-    "nextDue": null,
-    "source": "none"
+    "given": "2026-12-17",
+    "nextDue": "2027-01-14",
+    "source": "sheet"
    },
    "medical": [
     {
@@ -840,6 +867,15 @@ window.PET_DATA = {
        false
       ]
      ]
+    },
+    {
+     "condition": "FCOV Positive & Giardia",
+     "remarks": "Same Treatment as before",
+     "cost": null,
+     "date": "2026-12-31",
+     "dateText": "31-Dec-2026",
+     "followUp": "2027-01-14",
+     "followUpText": "14-Jan-2027"
     }
    ],
    "birthday": "2026-10-24",
@@ -901,16 +937,16 @@ window.PET_DATA = {
       ]
      },
      {
-      "date": "2026-12-31",
-      "dateText": "31-Dec-2026",
+      "date": "2027-01-14",
+      "dateText": "14-Jan-2027",
       "remarks": "",
       "cost": 200.0
      }
     ],
     "undated": false,
-    "given": "2026-12-31",
-    "nextDue": null,
-    "source": "none"
+    "given": "2026-12-17",
+    "nextDue": "2027-01-14",
+    "source": "sheet"
    },
    "medical": [
     {
@@ -953,6 +989,15 @@ window.PET_DATA = {
        false
       ]
      ]
+    },
+    {
+     "condition": "FCOV Positive & Giardia",
+     "remarks": "Same Treatment as before",
+     "cost": null,
+     "date": "2026-12-31",
+     "dateText": "31-Dec-2026",
+     "followUp": "2027-01-14",
+     "followUpText": "14-Jan-2027"
     }
    ],
    "birthday": "2026-10-24",
@@ -1014,16 +1059,16 @@ window.PET_DATA = {
       ]
      },
      {
-      "date": "2026-12-31",
-      "dateText": "31-Dec-2026",
+      "date": "2027-01-14",
+      "dateText": "14-Jan-2027",
       "remarks": "",
       "cost": 200.0
      }
     ],
     "undated": false,
-    "given": "2026-12-31",
-    "nextDue": null,
-    "source": "none"
+    "given": "2026-12-17",
+    "nextDue": "2027-01-14",
+    "source": "sheet"
    },
    "medical": [
     {
@@ -1066,6 +1111,15 @@ window.PET_DATA = {
        false
       ]
      ]
+    },
+    {
+     "condition": "FCOV Positive & Giardia",
+     "remarks": "Same Treatment as before",
+     "cost": null,
+     "date": "2026-12-31",
+     "dateText": "31-Dec-2026",
+     "followUp": "2027-01-14",
+     "followUpText": "14-Jan-2027"
     }
    ],
    "birthday": "2026-10-24",
@@ -1127,16 +1181,16 @@ window.PET_DATA = {
       ]
      },
      {
-      "date": "2026-12-31",
-      "dateText": "31-Dec-2026",
+      "date": "2027-01-14",
+      "dateText": "14-Jan-2027",
       "remarks": "",
       "cost": 200.0
      }
     ],
     "undated": false,
-    "given": "2026-12-31",
-    "nextDue": null,
-    "source": "none"
+    "given": "2026-12-17",
+    "nextDue": "2027-01-14",
+    "source": "sheet"
    },
    "medical": [
     {
@@ -1179,6 +1233,15 @@ window.PET_DATA = {
        false
       ]
      ]
+    },
+    {
+     "condition": "FCOV Positive & Giardia",
+     "remarks": "Same Treatment as before",
+     "cost": null,
+     "date": "2026-12-31",
+     "dateText": "31-Dec-2026",
+     "followUp": "2027-01-14",
+     "followUpText": "14-Jan-2027"
     }
    ],
    "birthday": "2026-10-24",
@@ -1240,16 +1303,16 @@ window.PET_DATA = {
       ]
      },
      {
-      "date": "2026-12-31",
-      "dateText": "31-Dec-2026",
+      "date": "2027-01-14",
+      "dateText": "14-Jan-2027",
       "remarks": "",
       "cost": 200.0
      }
     ],
     "undated": false,
-    "given": "2026-12-31",
-    "nextDue": null,
-    "source": "none"
+    "given": "2026-12-17",
+    "nextDue": "2027-01-14",
+    "source": "sheet"
    },
    "medical": [
     {
@@ -1292,6 +1355,15 @@ window.PET_DATA = {
        false
       ]
      ]
+    },
+    {
+     "condition": "FCOV Positive & Giardia",
+     "remarks": "Same Treatment as before",
+     "cost": null,
+     "date": "2026-12-31",
+     "dateText": "31-Dec-2026",
+     "followUp": "2027-01-14",
+     "followUpText": "14-Jan-2027"
     }
    ],
    "birthday": "2026-10-24",
@@ -1340,7 +1412,7 @@ window.PET_DATA = {
       "cost": 1060.0,
       "date": "2026-12-25",
       "dateText": "25-Dec-2026",
-      "used": null,
+      "used": "2026-12-29",
       "pay": "Maribank CC",
       "term": 1.0,
       "termText": "1.0",
